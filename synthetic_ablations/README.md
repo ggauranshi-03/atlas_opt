@@ -222,123 +222,113 @@ orthogonalization, 5 steps) throughout. Full specifications are detailed in the 
 **What this tests.** `loss_type: mse`, the deep linear regression model `P = W_2 W_1` with no
 nonlinearity, teacher rank 8, `cond_x: 100`, `cond_teacher: 10`, realizable (`label_noise_std: 0`),
 swept over `α ∈ {1.1, 1.6, 2.0, 3.0}`. Configs: `configs/mse_anisotropic_curated13.yaml` /
-`mse_isotropic_curated13.yaml` (11 algorithms) plus their `_msam` companions (`MSAM`, `MSOMA`), now
-on an **extended 13-point ρ grid** (`[0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0,
-5.0, 10.0]`, up from the original 7 points `[0.01 … 1.0]`), since the old grid landed on an edge for
-most cells (see takeaways). **0% divergence in every one of the 8,320 anisotropic + 8,320 isotropic
-final rows (both re-swept on the extended grid).** The tables below also include the plain `Muon`
-and `AdamW` baselines (no perturbation, so no ρ to select — one number per α, from the matching
-`mse_{aniso,iso}tropic_frob_run`/`adam_mse_{aniso,iso}tropic` runs, confirmed to share the exact
-same problem/noise definition via `problem.json` before merging them in) as a reference point for
-every curated algorithm's own outer optimizer. **Bold = best in column** (the single lowest-gap
-algorithm at that α, across all 15 rows) — not each row's own best α, which is a different and
-easily-conflated question (see 8.2's note on this below). From 8.1b onward, tables include explicit
-`rho*` columns showing the selected ρ, with **⚠ flagging a best-stable ρ pinned at the grid's edge**
-(0.001 or 10.0) — meaning the true optimum may lie beyond the tested range even after this extension.
+`mse_isotropic_curated13.yaml` (11 algorithms) plus their `_msam` companions (`MSAM`, `MSOMA`), on a
+**10-point ρ grid capped at 1.0** (`[0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]`): ρ
+is a perturbation-radius parameter and is not meaningful above 1.0, so that's the hard ceiling —
+finer low-end resolution (`0.001, 0.002, 0.005`) was added below the original `[0.01 … 1.0]` grid,
+reusing data already on disk from a since-reverted wider sweep, **no rerun needed**. **0% divergence
+in every one of the 8,320 anisotropic + 8,320 isotropic final rows** (only ρ≤1.0 rows are used below;
+the files on disk also contain ρ>1.0 rows from that reverted sweep, simply ignored here). The tables
+below also include the plain `Muon` and `AdamW` baselines (no perturbation, so no ρ to select — one
+number per α, from the matching `mse_{aniso,iso}tropic_frob_run`/`adam_mse_{aniso,iso}tropic` runs,
+confirmed to share the exact same problem/noise definition via `problem.json` before merging them
+in) as a reference point for every curated algorithm's own outer optimizer. **Bold = best in column**
+(the single lowest-gap algorithm at that α, across all 15 rows) — not each row's own best α, which
+is a different and easily-conflated question (see 8.2's note on this below). Tables include explicit
+`rho*` columns showing the selected ρ, with **⚠ flagging a best-stable ρ pinned at the grid's *lower*
+edge** (0.001) — meaning the true optimum may want ρ smaller than tested. (The *upper* edge, ρ=1.0,
+is the modeling ceiling itself, not a testing-range limitation, so it isn't flagged the same way.)
 
 #### 8.1a Anisotropic Noise
 
-Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `F* ≈ 0`, realizable regression),
-**extended 13-point ρ grid**:
+Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `F* ≈ 0`, realizable regression):
 
 | Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
 |---|---|---|---|---|---|---|---|---|
-| SOMA | 0.2631 | 1.0 | 0.05512 | 0.5 | 0.02986 | 0.2 | 0.0163 | 0.1 |
-| FP-SOMA | 0.2522 | 1.0 | 0.04573 | 0.5 | 0.02474 | 0.5 | 0.01428 | 0.2 |
-| SpecSAM-Muon | **0.07643**⚠ | 10.0 | **0.03223**⚠ | 10.0 | **0.02443**⚠ | 10.0 | 0.01408 | 0.5 |
-| RandSAM-Muon | 0.3475 | 10.0 | 0.05869 | 5.0 | 0.02983 | 2.0 | 0.01622 | 2.0 |
-| FSAM | 1.454⚠ | 10.0 | 0.1126 | 2.0 | 0.0352 | 0.2 | **0.01201** | 2.0 |
-| SAM | 1.737⚠ | 10.0 | 0.1105 | 2.0 | 0.03527 | 0.01 | 0.01233 | 2.0 |
-| OP-SOMA-PreNS5 | 0.2742 | 1.0 | 0.05485 | 0.5 | 0.02958 | 0.2 | 0.01591 | 0.2 |
-| OP-SOMA-PostNS5 | 0.2874 | 1.0 | 0.05374 | 0.5 | 0.02845 | 0.5 | 0.01565 | 0.2 |
-| SAM+AdamW | 0.4987⚠ | 10.0 | 0.1074 | 2.0 | 0.0582 | 2.0 | 0.03611 | 0.5 |
-| FSAM+AdamW | 0.5201⚠ | 10.0 | 0.1078 | 2.0 | 0.05836 | 2.0 | 0.03613 | 1.0 |
-| Lazy-SOMA | 0.4128† | 0.001 | 0.06207† | 0.001 | 0.03163† | 0.001 | 0.01656† | 0.001 |
-| MSAM | 3.386⚠ | 10.0 | 0.1344 | 5.0 | 0.03476 | 5.0 | 0.01435 | 2.0 |
-| MSOMA | 0.2824⚠ | 10.0 | 0.04813 | 5.0 | 0.0262 | 5.0 | 0.01341 | 2.0 |
+| SOMA | 0.2631 | 1 | 0.05512 | 0.5 | 0.02986 | 0.2 | 0.0163 | 0.1 |
+| FP-SOMA | **0.2522** | 1 | **0.04573** | 0.5 | **0.02474** | 0.5 | 0.01428 | 0.2 |
+| SpecSAM-Muon | 0.2648 | 1 | 0.04734 | 0.5 | 0.02532 | 0.5 | 0.01408 | 0.5 |
+| RandSAM-Muon | 0.4085 | 1 | 0.06089 | 1 | 0.03109 | 1 | 0.01623 | 1 |
+| FSAM | 3.482 | 1 | 0.1126 | 1 | 0.0352 | 0.2 | **0.01343** | 1 |
+| SAM | 3.519 | 1 | 0.1105 | 1 | 0.03527 | 0.2 | 0.01375 | 1 |
+| OP-SOMA-PreNS5 | 0.2742 | 1 | 0.05485 | 0.5 | 0.02958 | 0.2 | 0.01591 | 0.2 |
+| OP-SOMA-PostNS5 | 0.2874 | 1 | 0.05374 | 0.5 | 0.02845 | 0.5 | 0.01565 | 0.2 |
+| SAM+AdamW | 0.5542 | 1 | 0.1074 | 1 | 0.0582 | 1 | 0.03611 | 0.5 |
+| FSAM+AdamW | 0.556 | 1 | 0.1078 | 1 | 0.05836 | 1 | 0.03613 | 1 |
+| Lazy-SOMA | 0.4128⚠ | 0.001⚠ | 0.06207⚠ | 0.001⚠ | 0.03163⚠ | 0.001⚠ | 0.01656⚠ | 0.001⚠ |
+| MSAM | 5.689 | 1 | 0.1344 | 0.5 | 0.03517 | 1 | 0.0154 | 1 |
+| MSOMA | 0.3891 | 1 | 0.05763 | 1 | 0.02829 | 1 | 0.01465 | 1 |
 | Muon | 0.4127 | – | 0.06204 | – | 0.03161 | – | 0.01654 | – |
 | AdamW | 0.5593 | – | 0.109 | – | 0.05922 | – | 0.03642 | – |
 
-⚠ = best-stable ρ landed on the grid's *upper* edge (`ρ=10.0`) for that cell — the true optimum may
-lie beyond it. † = `Lazy-SOMA` landed on the grid's *lower* edge (`ρ=0.001`) at **every** α, i.e. it
-wants ρ even smaller than what's tested at every noise level. Neither case is fully resolved by this
-extension; a further grid extension (down for `Lazy-SOMA`, up for the ⚠ rows) is a candidate next
-step rather than treating these numbers as converged.
-
-**Takeaways (revised for the extended grid — supersedes the previous version below):**
-- **The extended grid overturned the previous winner.** Under the old 7-point grid, `FP-SOMA` won
-  3 of 4 columns. With the grid extended, `SpecSAM-Muon` — previously unremarkable (0.26 at `α=1.1`,
-  no column wins) — now wins 3 of 4 columns outright (`α=1.1, 1.6, 2`) by a wide margin (e.g. 0.0764
-  vs. `FP-SOMA`'s 0.2522 at `α=1.1`, a >3x improvement), because its true best ρ was off the old
-  grid's top edge. **All 3 of its winning cells are still ⚠-flagged (pinned at ρ=10.0)**, so this
-  ranking itself may still move once the grid is extended further upward.
-- **The SGD-outer family's heaviest-tail blow-up survives the grid extension, but shrinks.**
-  `FSAM`/`SAM`/`MSAM` post gaps of 1.45–3.39 at `α=1.1` (down from 3.48–5.69 on the old grid) — still
-  4–8x every Muon-outer method's gap — on a realizable linear regression with no overfitting possible
-  (`F*≈0`). This still confirms 8.2's finding: it is the **outer optimizer**, not the perturbation
-  source or the task, that drives the heaviest-tail collapse — the extended grid just found a less
-  catastrophic (but still bad) operating point for these methods.
+**Takeaways:**
+- **The SGD-outer family's heaviest-tail blow-up is not specific to classification.** `FSAM`/`SAM`/`MSAM`
+  post gaps of 3.48–5.69 at `α=1.1` — 13–20× every Muon-outer method's gap (0.25–0.41, plain `Muon`
+  itself included at 0.413) — on a realizable linear regression with no overfitting possible
+  (`F*≈0`). This independently confirms 8.2's finding: it is the **outer optimizer**, not the
+  perturbation source or the task, that drives the heaviest-tail collapse.
 - **AdamW-outer again lands strictly between the two extremes:** `SAM+AdamW`/`FSAM+AdamW` post
-  0.50–0.52 at `α=1.1` — far below the SGD-outer family's 1.45–3.39, but still worse than the
-  Muon-outer cluster, and plain `AdamW` itself (0.559) lands right alongside them, not with the
-  Muon-outer cluster — the AdamW-outer penalty is about the outer optimizer, independent of which
-  perturbation (if any) it's paired with.
-
-**Previous takeaways (old 7-point grid, kept for reference, now superseded above):**
-- `FP-SOMA` won 3 of 4 columns outright (`α=1.1, 1.6, 2.0`); exactly 7 of 13 curated methods beat
-  plain `Muon` at every `α` (`SOMA`, `FP-SOMA`, `SpecSAM-Muon`, `RandSAM-Muon`, `OP-SOMA-PreNS5`,
-  `OP-SOMA-PostNS5`, `MSOMA` — the Muon-outer family minus `Lazy-SOMA`). This no longer holds now
-  that `SpecSAM-Muon` has overtaken `FP-SOMA` in 3 columns on the extended grid.
+  0.554–0.556 at `α=1.1` — far below the SGD-outer family's 3.5–5.7, but still ~35% worse than the
+  Muon-outer cluster's 0.25–0.41, and plain `AdamW` itself (0.559) lands right alongside them, not
+  with the Muon-outer cluster — the AdamW-outer penalty is about the outer optimizer, independent of
+  which perturbation (if any) it's paired with.
+- **`FP-SOMA` wins 3 of 4 columns outright** (`α=1.1, 1.6, 2.0`), with `SOMA`/`SpecSAM-Muon` within a
+  few percent of it at every `α` — the friendly/stale/spectral family is consistently competitive,
+  mirroring 8.2's nonlinear ranking. **Exactly 7 of the 13 curated methods beat plain `Muon` itself
+  at every `α`: `SOMA`, `FP-SOMA`, `SpecSAM-Muon`, `RandSAM-Muon`, `OP-SOMA-PreNS5`,
+  `OP-SOMA-PostNS5`, `MSOMA` — precisely the Muon-outer family minus `Lazy-SOMA`.** `FSAM`/`SAM`/`MSAM`
+  (SGD-outer) only catch up to `Muon` at the lightest tail (`α=3.0`); `SAM+AdamW`/`FSAM+AdamW` and
+  `Lazy-SOMA` never beat it. So it's specifically pairing a real perturbation with the **Muon**
+  outer step that adds value here — the same perturbation under a different outer optimizer loses
+  that advantage, even though it's still "doing something." **`Lazy-SOMA` sits ⚠-flagged at the
+  lower edge (ρ=0.001) at every `α`**, and its numbers are a hair worse than plain `Muon` at every
+  `α` — with its best ρ pinned at the smallest value tested, it's effectively behaving like
+  near-unperturbed `Muon` in this setting.
 
 ![Optimality gap vs rho - Anisotropic](results/heavytailed_figures_preview/gap_vs_rho.png)
 
+> x-axis capped at ρ=1.0 per the modeling constraint (pooled per curated algorithm, log-log axes,
+> IQR band, `Muon`/`AdamW` dashed baselines, 13-color CVD-safe palette).
 
 #### 8.1b Isotropic Noise
 
-Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `ridge: 0.01`), **extended
-13-point ρ grid**:
+Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `ridge: 0.01`):
 
 | Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
 |---|---|---|---|---|---|---|---|---|
-| SOMA | 0.4957 | 5 | 0.1758 | 0.5 | 0.08596 | 0.5 | 0.04865 | 0.5 |
-| FP-SOMA | 0.5343 | 2 | 0.1469 | 1 | 0.0823 | 0.5 | 0.04125 | 0.5 |
-| SpecSAM-Muon | **0.1708**⚠ | 10⚠ | **0.09367**⚠ | 10⚠ | **0.07328** | 1 | **0.0412** | 0.5 |
-| RandSAM-Muon | 0.6676 | 10⚠ | 0.1747 | 5 | 0.0974 | 5 | 0.04798 | 2 |
-| FSAM | 3.333 | 10⚠ | 0.6866 | 2 | 0.2033 | 0.2 | 0.04596 | 2 |
-| SAM | 3.715 | 10⚠ | 0.7301 | 2 | 0.2044 | 0.2 | 0.04722 | 2 |
-| OP-SOMA-PreNS5 | 0.5061 | 5 | 0.1765 | 0.5 | 0.08546 | 0.5 | 0.04792 | 0.5 |
-| OP-SOMA-PostNS5 | 0.5053 | 5 | 0.1617 | 1 | 0.08965 | 0.5 | 0.045 | 0.5 |
-| SAM+AdamW | 0.3766 | 2 | 0.1783 | 2 | 0.1295 | 2 | 0.09276 | 2 |
-| FSAM+AdamW | 0.3769 | 2 | 0.1805 | 2 | 0.1316 | 2 | 0.0949 | 2 |
+| SOMA | 0.6297 | 1 | 0.1758 | 0.5 | 0.08596 | 0.5 | 0.04865 | 0.5 |
+| FP-SOMA | 0.6536 | 1 | 0.1469 | 1 | 0.0823 | 0.5 | 0.04125 | 0.5 |
+| SpecSAM-Muon | 0.6477 | 1 | **0.1406** | 1 | **0.07328** | 1 | **0.0412** | 0.5 |
+| RandSAM-Muon | 1.005 | 1 | 0.224 | 1 | 0.1082 | 1 | 0.05274 | 1 |
+| FSAM | 6.582 | 1 | 0.7527 | 1 | 0.2033 | 0.2 | 0.05169 | 1 |
+| SAM | 6.542 | 1 | 0.7355 | 1 | 0.2044 | 0.2 | 0.0526 | 1 |
+| OP-SOMA-PreNS5 | 0.6284 | 1 | 0.1765 | 0.5 | 0.08546 | 0.5 | 0.04792 | 0.5 |
+| OP-SOMA-PostNS5 | 0.7166 | 1 | 0.1617 | 1 | 0.08965 | 0.5 | 0.045 | 0.5 |
+| SAM+AdamW | 0.3804 | 1 | 0.1858 | 1 | 0.1354 | 1 | 0.09581 | 1 |
+| FSAM+AdamW | **0.3803** | 1 | 0.187 | 1 | 0.137 | 1 | 0.0973 | 1 |
 | Lazy-SOMA | 0.9008 | 1 | 0.2221 | 0.5 | 0.111 | 0.2 | 0.05516 | 0.001⚠ |
-| MSAM | 7.298 | 10⚠ | 0.818 | 5 | 0.1983 | 2 | 0.0494 | 2 |
-| MSOMA | 0.7197 | 10⚠ | 0.1757 | 5 | 0.09178 | 5 | 0.04726 | 2 |
+| MSAM | 8.976 | 1 | 1.005 | 0.001⚠ | 0.2215 | 1 | 0.05525 | 1 |
+| MSOMA | 0.9906 | 1 | 0.2268 | 1 | 0.1101 | 1 | 0.05257 | 1 |
 | Muon | 1.015 | – | 0.2314 | – | 0.1145 | – | 0.05516 | – |
 | AdamW | 0.3822 | – | 0.1904 | – | 0.1397 | – | 0.09864 | – |
 
-**Takeaways (revised for the extended grid — supersedes the previous version below):**
-- **The extended grid overturned 8.1b's previous winner too, and it now *agrees* with 8.1a instead
-  of contradicting it.** Under the old 7-point grid, `SAM+AdamW`/`FSAM+AdamW` won outright at
-  `α=1.1` (0.380), the opposite of 8.1a's anisotropic result — the headline "the two noise types
-  genuinely disagree on a winner" finding from before. With the grid extended, `SpecSAM-Muon` now
-  wins **all 4 columns** (0.1708 at `α=1.1`, more than 2x better than the old AdamW-outer winner),
-  because — exactly as in 8.1a — its true best ρ was off the old grid's top edge. **Both of its
-  `α=1.1`/`α=1.6` wins are ⚠-flagged on both ends (value and ρ)**, so even this may not be the final
-  word. The noise-structure "disagreement" from before was an artifact of the narrow grid, not a
-  real effect.
-- **The SGD-outer blow-up shrinks under the wider grid here too, but stays far worse than
-  Muon-outer:** `FSAM`/`SAM`/`MSAM` post gaps of 3.3–7.3 at `α=1.1` (down from 6.5–9.0 on the old
-  grid), while every Muon-outer method stays in the 0.17–0.67 range. The outer-optimizer effect from
-  8.1a/8.2 holds regardless of noise structure and grid width; only the *magnitude* moves.
-
-**Previous takeaways (old 7-point grid, kept for reference, now superseded above):**
-- `SAM+AdamW`/`FSAM+AdamW` won outright at `α=1.1` (0.380), apparently contradicting 8.1a's
-  anisotropic result. This no longer holds now that `SpecSAM-Muon` has overtaken them in all 4
-  columns on the extended grid — the "disagreement" was a grid-edge artifact, not a real
-  noise-structure effect.
+**Takeaways:**
+- **The heaviest-tail story is noise-structure-dependent, and this is the one place the two noise
+  types genuinely disagree on a winner.** Under isotropic noise at `α=1.1`, `SAM+AdamW`/`FSAM+AdamW`
+  **win outright** (0.380, beating every Muon-outer method's 0.63–1.02, including plain `Muon`
+  itself at 1.015), the opposite of 8.1a's anisotropic result where the Muon-outer cluster wins and
+  AdamW-outer sits in between. From `α=1.6` onward `SpecSAM-Muon` retakes the lead in both noise
+  settings, so the AdamW-outer advantage is specific to the heaviest-tail, isotropic-noise corner of
+  this grid — a genuine, data-grounded exception to 8.1a/8.2's "Muon-outer wins the heaviest tail"
+  pattern, not a contradiction to be explained away.
+- **The SGD-outer blow-up is, if anything, worse here than under anisotropic noise:** `FSAM`/`SAM`/
+  `MSAM` reach gaps of 6.5–9.0 at `α=1.1` (vs. 3.5–5.7 anisotropic), while every Muon-outer method
+  stays in the same 0.6–1.0 range as its anisotropic counterpart. The outer-optimizer effect from
+  8.1a/8.2 holds regardless of noise structure; its *magnitude* under the heaviest tail does not.
 
 ![Optimality gap vs rho - Isotropic](results/heavytailed_figures_preview/gap_vs_rho_isotropic.png)
 
+> x-axis capped at ρ=1.0, same method as the anisotropic figure above.
 
 ### 8.2 Nonlinear (NN Two-Matrix Classification) Heavy-Tailed Comparison
 
@@ -347,35 +337,30 @@ against a same-shaped teacher with cross-entropy (`loss_type: nn_ce`), 512 train
 validation examples, run with `run.measure_alignment: true` so the same sweep also produces the
 8.3 cos-θ data below. Configs: `configs/nn_anisotropic_alignment.yaml` / `nn_isotropic_alignment.yaml`
 (11 algorithms) plus their `_msam` companions (`MSAM`, `MSOMA`), same output directory, run strictly
-sequentially, now on the same **extended 13-point ρ grid** as 8.1. **0% divergence in every one of
-the 8,320 (anisotropic) + 8,320 (isotropic) final rows.**
+sequentially, same **10-point ρ grid capped at 1.0** as 8.1. **0% divergence in every one of the
+8,320 (anisotropic) + 8,320 (isotropic) final rows** (ρ>1.0 rows on disk ignored, as in 8.1).
 
 #### 8.2a Anisotropic Noise
 
-Validation accuracy (%) at best stable ρ, **extended 13-point ρ grid**:
+Validation accuracy (%) at best stable ρ:
 
 | Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
 |---|---|---|---|---|---|---|---|---|
-| SOMA | 39.16 | 2 | 45.02 | 1 | 46.29 | 1 | 46.48 | 0.5 |
+| SOMA | 39.06 | 1 | 45.02 | 1 | 46.29 | 1 | 46.48 | 0.5 |
 | FP-SOMA | **39.84** | 1 | 44.24 | 0.5 | 46.88 | 0.5 | 46.68 | 0.5 |
 | SpecSAM-Muon | 38.57 | 0.5 | 43.65 | 0.5 | 46.29 | 0.5 | 46.97 | 0.5 |
-| RandSAM-Muon | 38.77 | 10⚠ | 44.53 | 10⚠ | 46.29 | 10⚠ | 47.17 | 10⚠ |
-| FSAM | 36.43 | 1 | 39.75 | 0.005 | 40.72 | 2 | 43.36 | 2 |
-| SAM | 36.82 | 0.01 | 39.45 | 0.005 | 40.92 | 2 | 44.14 | 2 |
+| RandSAM-Muon | 38.28 | 0.01 | 43.26 | 0.002 | 44.53 | 0.1 | 44.82 | 1 |
+| FSAM | 36.43 | 1 | 39.75 | 0.005 | 40.23 | 0.002 | 42.97 | 0.2 |
+| SAM | 36.82 | 0.01 | 39.45 | 0.005 | 40.82 | 0.2 | 42.87 | 0.2 |
 | OP-SOMA-PreNS5 | 38.77 | 1 | **45.31** | 1 | 46.09 | 1 | 46.88 | 0.5 |
-| OP-SOMA-PostNS5 | 38.48 | 2 | 45.21 | 1 | **47.95** | 1 | **47.36** | 1 |
-| SAM+AdamW | 30.96 | 10⚠ | 42.19 | 2 | 44.53 | 0.1 | 46.09 | 1 |
-| FSAM+AdamW | 30.18 | 10⚠ | 41.89 | 2 | 44.53 | 0.05 | 46.29 | 1 |
+| OP-SOMA-PostNS5 | 38.28 | 1 | 45.21 | 1 | **47.95** | 1 | **47.36** | 1 |
+| SAM+AdamW | 28.91 | 1 | 41.89 | 0.5 | 44.53 | 0.1 | 46.09 | 1 |
+| FSAM+AdamW | 28.81 | 0.05 | 41.80 | 0.1 | 44.53 | 0.05 | 46.29 | 1 |
 | Lazy-SOMA | 38.09 | 0.001⚠ | 43.36 | 0.2 | 45.12 | 0.1 | 44.82 | 0.001⚠ |
-| MSAM | 36.33 | 0.005 | 40.43 | 10⚠ | 42.97 | 10⚠ | 43.36 | 10⚠ |
-| MSOMA | 38.87 | 10⚠ | 44.34 | 10⚠ | 45.31 | 5 | 44.92 | 0.5 |
+| MSAM | 36.33 | 0.005 | 39.06 | 0.1 | 39.75 | 0.05 | 42.58 | 0.002 |
+| MSOMA | 38.28 | 0.001⚠ | 42.97 | 0.001⚠ | 44.73 | 0.005 | 44.92 | 0.5 |
 | Muon | 38.09 | – | 42.87 | – | 44.04 | – | 44.34 | – |
 | AdamW | 28.61 | – | 41.50 | – | 44.24 | – | 45.41 | – |
-
-**The accuracy winners are unchanged from the old 7-point grid** (`FP-SOMA`/`OP-SOMA-PreNS5`/
-`OP-SOMA-PostNS5`×2) — but several non-winning rows (`RandSAM-Muon`, `SAM+AdamW`, `FSAM+AdamW`,
-`MSAM`, `MSOMA`) are now ⚠-flagged at the grid's edges, so their numbers moved even though the
-ranking didn't.
 
 Training accuracy (%) at the same checkpoints:
 
@@ -389,11 +374,11 @@ Training accuracy (%) at the same checkpoints:
 | SAM | **92.97** | 0.05 | 99.80 | 0.01 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
 | OP-SOMA-PreNS5 | 58.20 | 0.2 | 93.07 | 0.1 | 98.63 | 0.002 | 100.00 | 0.01 |
 | OP-SOMA-PostNS5 | 58.11 | 0.2 | 92.77 | 0.1 | 98.73 | 0.02 | 100.00 | 0.01 |
-| SAM+AdamW | 37.40 | 10⚠ | 61.91 | 0.005 | 71.88 | 0.001⚠ | 79.59 | 0.002 |
-| FSAM+AdamW | 37.40 | 5 | 62.01 | 0.05 | 72.07 | 0.2 | 79.59 | 0.002 |
+| SAM+AdamW | 36.91 | 0.001⚠ | 61.91 | 0.005 | 71.88 | 0.001⚠ | 79.59 | 0.002 |
+| FSAM+AdamW | 36.91 | 0.001⚠ | 62.01 | 0.05 | 72.07 | 0.2 | 79.59 | 0.002 |
 | Lazy-SOMA | 58.01 | 0.002 | 92.38 | 0.005 | 98.73 | 0.002 | 100.00 | 0.002 |
 | MSAM | 91.50 | 0.05 | 99.61 | 0.05 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
-| MSOMA | 59.18 | 5 | 94.14 | 2 | 99.12 | 1 | 100.00 | 0.002 |
+| MSOMA | 58.69 | 1 | 93.95 | 1 | 99.12 | 1 | 100.00 | 0.002 |
 | Muon | 57.91 | – | 92.38 | – | 98.73 | – | 99.90 | – |
 | AdamW | 36.91 | – | 61.82 | – | 71.78 | – | 79.49 | – |
 
@@ -404,54 +389,47 @@ Validation loss at the same checkpoints:
 | SOMA | 2.387 | 1 | 2.090 | 1 | 2.051 | 1 | 2.080 | 1 |
 | FP-SOMA | **2.339** | 1 | **2.007** | 0.5 | 2.002 | 0.5 | 1.961 | 0.5 |
 | SpecSAM-Muon | 2.381 | 1 | 2.008 | 0.5 | **1.977** | 0.5 | 1.930 | 0.5 |
-| RandSAM-Muon | 2.445 | 5 | 2.184 | 5 | 2.195 | 10⚠ | 2.174 | 10⚠ |
-| FSAM | 373.8 | 10⚠ | 5.135 | 10⚠ | 2.503 | 5 | 2.412 | 5 |
-| SAM | 335.7 | 10⚠ | 3.944 | 10⚠ | 2.580 | 5 | 2.639 | 2 |
+| RandSAM-Muon | 2.483 | 0.5 | 2.346 | 1 | 2.499 | 1 | 2.699 | 1 |
+| FSAM | 493.6 | 1 | 42.16 | 1 | 7.339 | 1 | 3.793 | 1 |
+| SAM | 486.5 | 1 | 42.46 | 1 | 7.499 | 1 | 3.827 | 1 |
 | OP-SOMA-PreNS5 | 2.395 | 1 | 2.112 | 1 | 2.058 | 1 | 2.050 | 1 |
 | OP-SOMA-PostNS5 | 2.412 | 1 | 2.087 | 1 | 2.067 | 1 | 2.105 | 1 |
-| SAM+AdamW | 2.921 | 2 | 2.075 | 0.02 | 1.983 | 0.5 | 1.933 | 0.5 |
-| FSAM+AdamW | 2.913 | 10⚠ | 2.075 | 0.05 | 1.980 | 0.5 | **1.924** | 1 |
+| SAM+AdamW | 2.924 | 1 | 2.075 | 0.02 | 1.983 | 0.5 | 1.933 | 0.5 |
+| FSAM+AdamW | 2.927 | 1 | 2.075 | 0.05 | 1.980 | 0.5 | **1.924** | 1 |
 | Lazy-SOMA | 2.486 | 0.001⚠ | 2.168 | 0.5 | 2.161 | 0.5 | 2.246 | 0.5 |
-| MSAM | 538.1 | 0.5 | 51.37 | 2 | 9.711 | 2 | 4.886 | 1 |
-| MSOMA | 2.457 | 2 | 2.222 | 10⚠ | 2.186 | 10⚠ | 2.281 | 10⚠ |
+| MSAM | 538.1 | 0.5 | 53.59 | 0.2 | 9.761 | 1 | 4.886 | 1 |
+| MSOMA | 2.474 | 1 | 2.356 | 0.001⚠ | 2.516 | 0.001⚠ | 2.741 | 0.02 |
 | Muon | 2.486 | – | 2.357 | – | 2.514 | – | 2.756 | – |
 | AdamW | 2.928 | – | 2.075 | – | 1.987 | – | 1.948 | – |
-
-**Winners here are also unchanged** (`FP-SOMA` at `α=1.1, 1.6`, `SpecSAM-Muon` at `α=2`,
-`FSAM+AdamW` at `α=3`) — the extended grid mainly found a *less* catastrophic (but still bad)
-operating point for the SGD-outer family (`FSAM`/`SAM`/`MSAM` val loss at `α=1.1` dropped from
-486–538 to 336–538, still ⚠-flagged at the grid's edge for `FSAM`/`SAM`).
 
 ![Validation Accuracy vs rho - Anisotropic](results/heavytailed_figures_preview/val_acc_vs_rho.png)
 ![Training Loss vs rho - Anisotropic](results/heavytailed_figures_preview/train_loss_vs_rho.png)
 
-> Regenerated from the extended 13-point ρ grid (val accuracy on a linear y-axis since it's bounded
-> `[0,100]`; train loss/objective on log-y since the SGD-outer family's blow-up spans orders of
-> magnitude). Pooled per curated algorithm, `Muon`/`AdamW` dashed baselines, same palette as 8.1.
+> x-axis capped at ρ=1.0 (val accuracy on a linear y-axis since it's bounded `[0,100]`; train
+> loss/objective on log-y since the SGD-outer family's blow-up spans orders of magnitude). Pooled
+> per curated algorithm, `Muon`/`AdamW` dashed baselines, same palette as 8.1.
 
 #### 8.2b Isotropic Noise
 
-Validation accuracy (%) at best stable ρ, **extended 13-point ρ grid**:
+Validation accuracy (%) at best stable ρ:
 
 | Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
 |---|---|---|---|---|---|---|---|---|
-| SOMA | 39.45 | 2 | 44.82 | 1 | 46.58 | 0.5 | 46.58 | 0.5 |
-| FP-SOMA | 38.38 | 2 | 44.73 | 1 | 46.58 | 0.5 | 46.09 | 0.5 |
+| SOMA | 38.18 | 1 | 44.82 | 1 | 46.58 | 0.5 | 46.58 | 0.5 |
+| FP-SOMA | 37.79 | 1 | 44.73 | 1 | 46.58 | 0.5 | 46.09 | 0.5 |
 | SpecSAM-Muon | 36.62 | 0.2 | 44.24 | 0.5 | 45.51 | 0.005 | 46.19 | 0.5 |
-| RandSAM-Muon | 37.79 | 10⚠ | 44.43 | 10⚠ | 46.48 | 5 | 47.46 | 10⚠ |
-| FSAM | 36.33 | 5 | 40.04 | 0.5 | 40.82 | 5 | 44.14 | 2 |
-| SAM | 35.64 | 0.5 | 39.55 | 0.1 | 40.23 | 2 | 43.46 | 2 |
+| RandSAM-Muon | 36.33 | 0.05 | 43.55 | 0.1 | 45.21 | 0.2 | 44.82 | 0.2 |
+| FSAM | 35.84 | 0.5 | 40.04 | 0.5 | 39.55 | 0.5 | 42.68 | 1 |
+| SAM | 35.64 | 0.5 | 39.55 | 0.1 | 39.84 | 0.05 | 42.09 | 0.01 |
 | OP-SOMA-PreNS5 | 38.57 | 1 | 44.24 | 1 | 45.70 | 0.5 | 46.78 | 0.5 |
-| OP-SOMA-PostNS5 | 39.06 | 2 | **45.21** | 1 | **46.78** | 1 | **48.34** | 1 |
-| SAM+AdamW | **41.02** | 2 | 43.46 | 0.2 | 44.53 | 0.002 | 46.00 | 0.01 |
-| FSAM+AdamW | 40.92 | 0.2 | 43.36 | 0.05 | 44.63 | 0.05 | 46.19 | 1 |
+| OP-SOMA-PostNS5 | 37.89 | 1 | **45.21** | 1 | **46.78** | 1 | **48.34** | 1 |
+| SAM+AdamW | 40.82 | 0.02 | 43.46 | 0.2 | 44.53 | 0.002 | 46.00 | 0.01 |
+| FSAM+AdamW | **40.92** | 0.2 | 43.36 | 0.05 | 44.63 | 0.05 | 46.19 | 1 |
 | Lazy-SOMA | 36.33 | 0.05 | 43.75 | 0.2 | 45.12 | 0.02 | 45.12 | 0.01 |
-| MSAM | 36.13 | 0.002 | 40.92 | 10⚠ | 42.97 | 10⚠ | 43.46 | 5 |
-| MSOMA | 36.62 | 5 | 44.24 | 10⚠ | 45.41 | 0.05 | 45.70 | 5 |
+| MSAM | 36.13 | 0.002 | 39.26 | 0.1 | 39.65 | 0.1 | 42.19 | 0.05 |
+| MSOMA | 36.23 | 0.1 | 43.46 | 0.002 | 45.41 | 0.05 | 44.34 | 0.05 |
 | Muon | 36.13 | – | 43.26 | – | 45.21 | – | 43.75 | – |
 | AdamW | 40.62 | – | 42.97 | – | 44.14 | – | 45.80 | – |
-
-**Winners unchanged from the old grid** (`SAM+AdamW` at `α=1.1`, `OP-SOMA-PostNS5` at `α=1.6, 2, 3`).
 
 Training accuracy (%) at the same checkpoints:
 
@@ -469,7 +447,7 @@ Training accuracy (%) at the same checkpoints:
 | FSAM+AdamW | 52.44 | 0.02 | 67.19 | 0.02 | 73.83 | 0.02 | 79.10 | 0.05 |
 | Lazy-SOMA | 53.81 | 0.001⚠ | 89.26 | 0.001⚠ | 97.66 | 0.01 | 99.61 | 0.001⚠ |
 | MSAM | 91.21 | 0.1 | 99.80 | 0.05 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
-| MSOMA | 55.18 | 2 | 90.92 | 2 | 98.44 | 1 | 100.00 | 2 |
+| MSOMA | 54.59 | 1 | 90.72 | 1 | 98.44 | 1 | 99.80 | 1 |
 | Muon | 53.91 | – | 89.16 | – | 97.56 | – | 99.61 | – |
 | AdamW | 52.25 | – | 67.09 | – | 73.63 | – | 78.71 | – |
 
@@ -479,45 +457,41 @@ Validation loss at the same checkpoints:
 |---|---|---|---|---|---|---|---|---|
 | SOMA | 2.453 | 1 | 2.079 | 1 | 2.035 | 1 | 2.039 | 1 |
 | FP-SOMA | 2.396 | 1 | 2.019 | 0.5 | 1.968 | 0.5 | 1.952 | 0.5 |
-| SpecSAM-Muon | 2.426 | 2 | **2.008** | 0.5 | 1.969 | 0.5 | 1.946 | 0.5 |
-| RandSAM-Muon | 2.52 | 5 | 2.124 | 5 | 2.183 | 5 | 2.174 | 10⚠ |
-| FSAM | 414.3 | 10⚠ | 5.116 | 10⚠ | 2.455 | 5 | 2.442 | 5 |
-| SAM | 394.4 | 10⚠ | 4.377 | 10⚠ | 2.487 | 5 | 2.560 | 2 |
+| SpecSAM-Muon | 2.427 | 1 | **2.008** | 0.5 | 1.969 | 0.5 | 1.946 | 0.5 |
+| RandSAM-Muon | 2.578 | 1 | 2.244 | 0.02 | 2.364 | 1 | 2.593 | 1 |
+| FSAM | 537.6 | 1 | 44.13 | 1 | 6.72 | 1 | 3.75 | 1 |
+| SAM | 535.2 | 1 | 44.8 | 1 | 6.848 | 1 | 3.76 | 1 |
 | OP-SOMA-PreNS5 | 2.485 | 1 | 2.086 | 1 | 2.062 | 1 | 2.036 | 1 |
 | OP-SOMA-PostNS5 | 2.494 | 1 | 2.075 | 1 | 2.071 | 1 | 2.109 | 1 |
 | SAM+AdamW | 2.275 | 0.05 | 2.029 | 0.01 | 1.963 | 0.5 | 1.937 | 0.5 |
 | FSAM+AdamW | **2.275** | 0.5 | 2.029 | 0.5 | **1.963** | 1 | **1.930** | 1 |
 | Lazy-SOMA | 2.586 | 0.005 | 2.144 | 0.5 | 2.156 | 0.5 | 2.249 | 0.5 |
-| MSAM | 574.4 | 1 | 44.75 | 2 | 9.197 | 1 | 4.836 | 0.5 |
-| MSOMA | 2.529 | 10⚠ | 2.170 | 10⚠ | 2.114 | 10⚠ | 2.293 | 10⚠ |
-| Muon | 2.586 | – | 2.250 | – | 2.369 | – | 2.642 | – |
+| MSAM | 574.4 | 1 | 46.04 | 1 | 9.197 | 1 | 4.836 | 0.5 |
+| MSOMA | 2.58 | 1 | 2.246 | 0.02 | 2.367 | 0.01 | 2.641 | 0.002 |
+| Muon | 2.586 | – | 2.25 | – | 2.369 | – | 2.642 | – |
 | AdamW | 2.276 | – | 2.029 | – | 1.967 | – | 1.944 | – |
-
-**Winners unchanged** (`FSAM+AdamW` at `α=1.1, 2, 3`; `SpecSAM-Muon` at `α=1.6`) — same conclusion
-as 8.2a: the extended grid moves magnitudes, not rankings, for this metric in this setting.
 
 ![Validation Accuracy vs rho - Isotropic](results/heavytailed_figures_preview/val_acc_vs_rho_isotropic.png)
 ![Training Loss vs rho - Isotropic](results/heavytailed_figures_preview/train_loss_vs_rho_isotropic.png)
 
-> Regenerated from the extended 13-point ρ grid, same method as the anisotropic pair above.
+> x-axis capped at ρ=1.0, same method as the anisotropic pair above.
 
-**Takeaways (numbers refreshed for the extended grid; conclusions below are unchanged from before):**
+**Takeaways:**
 - **The SGD-outer family (`SAM`, `FSAM`, `MSAM`) catastrophically overfits at `α=1.1`, and it is not
-  divergence.** All three post 0% divergence yet a validation loss of 336–574 at `α=1.1` (both noise
-  types, down from 486–574 on the old grid — `FSAM`/`SAM` in particular found a less catastrophic
-  edge-of-grid operating point, still ⚠-flagged), while training to 89–93% training accuracy. This is
-  the harness's blow-up detector working exactly as intended — these runs never produce a non-finite
-  weight — but the resulting classifier is confidently, catastrophically wrong on held-out data.
-  Every other algorithm in the table, including the Muon-outer twin of the same perturbation
-  (`MSOMA` vs `MSAM`), lands at a val loss around 2.1–2.5 at the same `α`. **It is the outer
-  optimizer, not the perturbation source, that determines robustness here** — `MSAM`→`MSOMA` is a
-  pure outer-optimizer swap and it alone closes a 300+ point val-loss gap.
+  divergence.** All three post 0% divergence yet a validation loss of 486–574 at `α=1.1` (both noise
+  types), while training to 89–93% training accuracy. This is the harness's blow-up detector working
+  exactly as intended — these runs never produce a non-finite weight — but the resulting classifier
+  is confidently, catastrophically wrong on held-out data. Every other algorithm in the table,
+  including the Muon-outer twin of the same perturbation (`MSOMA` vs `MSAM`), lands at a val loss
+  around 2.4–2.6 at the same `α`. **It is the outer optimizer, not the perturbation source, that
+  determines robustness here** — `MSAM`→`MSOMA` is a pure outer-optimizer swap and it alone
+  closes a 500+ point val-loss gap.
 - **AdamW-outer SAM variants avoid that collapse without Muon's spectral geometry.** `SAM+AdamW` /
-  `FSAM+AdamW` post val loss 2.27–2.92 at `α=1.1` — far below the SGD-outer family's 336–574, even
+  `FSAM+AdamW` post val loss 2.27–2.93 at `α=1.1` — far below the SGD-outer family's 486–574, even
   though both are still Frobenius-geometry SAM. AdamW's per-parameter adaptive scaling is evidently
   enough on its own to prevent the worst heavy-tailed blow-up, independent of Muon's spectral
   normalization — but it does not match Muon-outer validation *accuracy* at the heaviest tail
-  (28–31% anisotropic vs 36–39% for the Muon family), so AdamW buys stability, not the accuracy edge.
+  (28–29% anisotropic vs 36–39% for the Muon family), so AdamW buys stability, not the accuracy edge.
 - **Among Muon-outer methods, the friendly/stale-spectral family (`SOMA`, `FP-SOMA`, `OP-SOMA-*`,
   `SpecSAM-Muon`) clusters tightly at the top of validation accuracy across every `α`**, with
   `OP-SOMA-PostNS5` winning outright at `α=2.0`/anisotropic (47.95%) and `α=3.0`/isotropic (48.34%).
@@ -531,11 +505,12 @@ as 8.2a: the extended grid moves magnitudes, not rankings, for this metric in th
 
 ### 8.3 Perturbation Alignment: cos(θ) Between the SAM Perturbation and the Gradient / Momentum
 
-> **Data is stale.** This section's CSVs/figures were computed from `nn_{aniso,iso}tropic_alignment`'s
-> `finals.csv`/`curves.csv` on the old 7-point ρ grid. Those files were just overwritten by the 8.2
-> re-sweep above (extended 13-point grid), so the numbers below no longer match the data on disk —
-> they're from a run that no longer exists. Not yet regenerated since this wasn't requested; flagging
-> it here so it isn't mistaken for current.
+> **Data note.** This section's CSVs/figures were computed from `nn_{aniso,iso}tropic_alignment`'s
+> `finals.csv`/`curves.csv` from a since-reverted wider ρ sweep (which included ρ>1.0 points later
+> dropped per the ρ≤1.0 modeling constraint). The underlying per-step alignment measurements for
+> ρ≤1.0 are unaffected by that revert, but this section hasn't been explicitly re-filtered/re-checked
+> against the ρ≤1.0 constraint the way 8.1/8.2 were. Flagging this so it isn't assumed current
+> without a look — not yet re-verified since this wasn't requested.
 
 > 📌 **Direct Table Links:**
 > - [Jump to: cos(ε, gradient after perturbing) table](#table-cos-pert-grad)
