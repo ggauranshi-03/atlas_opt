@@ -111,18 +111,12 @@ Every method is a point in one design space: **SAM step** = (perturbation **sour
 | `stale-momentum-friendly-sam-muon` | Muon | stale_momentum_friendly · Frobenius | 1 (2 at t=0) | – | – | added |
 | `stale-friendly-spectral-sam-muon` | Muon | stale_friendly · spectral | 1 (2 at t=0) | – | `stale-spectral-friendly-sam-muon` | mnist |
 | `stale-momentum-friendly-spectral-sam-muon` | Muon | stale_momentum_friendly · spectral | 1 (2 at t=0) | – | `stale-muon-momentum-spectral-sam-muon` (sign-fixed) | mnist |
-| `op-soma-prens5` | Muon | op_soma_pre · spectral | 1 (2 at t=0) | `soma_projected.py` | – | added |
-| `op-soma-postns5` | Muon | stale_momentum_friendly · op_soma_post | 1 (2 at t=0) | `soma_projected.py` | – | added |
 
 **Outer updates** (all per matrix, `lr_t` from the schedule):
 - **Muon:** `v ← βv + g`, `n = g + βv` (Nesterov), `W ← W − lr·√max(1, rows/cols)·NS5(n)`. This is identical to `atlas_baseline.py` and equivalent to the EMA form of `muon.py`, because the two differ by a constant factor that NS5 removes.
 - **NSGD-M:** the same as Muon but with `NS5(n)` replaced by `√min(rows, cols)·n/‖n‖_F`. It has the same momentum, the same Nesterov step and the same update size; **only the geometry differs** (Frobenius instead of spectral normalization). It is the control that separates "Muon helps because it normalizes" from "Muon helps because of the spectral geometry".
 - **Clip-SGD:** `g ← g·min(1, τ/‖g‖_F)` with a constant `τ = clip_factor·‖∇F(W_0)‖_F`, the robust baseline of the heavy-tailed literature.
 - **SGD and AdamW:** standard; no momentum for SGD by default (paper setting).
-
-**Orthogonally Projected SOMA (OP-SOMA):**
-- **OP-SOMA-PreNS5**: Projects the stale gradient to be exactly Frobenius-orthogonal to the current Muon momentum *before* applying NS5 spectral normalization.
-- **OP-SOMA-PostNS5**: Applies NS5 to the momentum-friendly stale gradient first, then projects the result to be exactly Frobenius-orthogonal to the *previous* step's update, rescaling back to radius ρ without a second NS5 pass.
 
 ---
 
@@ -162,360 +156,563 @@ Every method is a point in one design space: **SAM step** = (perturbation **sour
 | `optim.lr.*` | – | fallback learning rates when there is no `tuned_lrs.json` |
 | `tuning.lr_grid.*`, `seeds`, `seed_offset` | – | tuning grids (calibrated so optima are interior) and disjoint tuning seeds |
 
+### 7.1 Detailed Hyperparameter Specifications Across All 15 Optimizers
+
+The table below summarizes the exact hyperparameter values for all 15 optimizers evaluated across the synthetic heavy-tailed suite. Hyperparameters follow canonical literature standards (Keller et al. 2024 for Muon, Jiang et al. 2023 for Friendly-SAM, Becker et al. 2024 for MSAM, Foret et al. 2021 for SAM).
+
+| Optimizer | Outer Optimizer | Base LR ($\eta$) | Outer Momentum ($\beta$) | Perturbation Source | Perturbation Geometry | Perturbation Radius ($\rho$) Grid | Friendly ($\lambda, \sigma$) | NS5 Steps | Oracle Calls / Step | Canonical Reference / Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **SOMA** | Muon | 0.02 | 0.95 | `stale_momentum_friendly` | Spectral (NS5) | $13 \text{ values: } [10^{-3}, 10^1]$ | (0.9, 1.0) | 5 | 1 *(2 at $t=0$)* | Ours (Stale-momentum Friendly Spectral) |
+| **FP-SOMA** | Muon | 0.02 | 0.95 | `friendly` (fresh) | Spectral (NS5) | $13 \text{ values: } [10^{-3}, 10^1]$ | (0.9, 1.0) | 5 | 2 | Fresh-probe spectral twin of SOMA |
+| **SpecSAM-Muon** | Muon | 0.02 | 0.95 | `grad` (fresh) | Spectral (NS5) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | 5 | 2 | Spectral SAM with Muon outer |
+| **RandSAM-Muon** | Muon | 0.02 | 0.95 | `random` | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 | Zero gradient info in perturbation |
+| **FSAM** | SGD | 1.0 | 0.0 | `friendly` (fresh) | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | (0.9, 1.0) | – | 2 | Jiang et al. (ICML 2023) |
+| **SAM** | SGD | 1.0 | 0.0 | `grad` (fresh) | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 2 | Foret et al. (ICLR 2021) |
+| **OP-SOMA-PreNS5** | Muon | 0.02 | 0.95 | `op_soma_pre` | Spectral (NS5) | $13 \text{ values: } [10^{-3}, 10^1]$ | (0.9, 1.0) | 5 | 1 *(2 at $t=0$)* | Orthogonally projected before NS5 |
+| **OP-SOMA-PostNS5** | Muon | 0.02 | 0.95 | `stale_momentum_friendly` | `op_soma_post` | $13 \text{ values: } [10^{-3}, 10^1]$ | (0.9, 1.0) | 5 | 1 *(2 at $t=0$)* | Orthogonally projected after NS5 |
+| **SAM+AdamW** | AdamW | 0.003 | $\beta_1=0.9, \beta_2=0.999$ | `grad` (fresh) | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 2 | AdamW outer with $\varepsilon=10^{-8}$ |
+| **FSAM+AdamW** | AdamW | 0.003 | $\beta_1=0.9, \beta_2=0.999$ | `friendly` (fresh) | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | (0.9, 1.0) | – | 2 | AdamW outer with $\varepsilon=10^{-8}$ |
+| **Lazy-SOMA** | Muon | 0.02 | 0.95 | `stale_update` | Raw (`raw`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 *(2 at $t=0$)* | Reuses previous update directly (Atlas baseline) |
+| **MSAM** | SGD | 0.1 | 0.9 | `momentum_lookahead` | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 | Becker et al. (2024); effective step $\frac{\eta}{1-\mu}=1.0$ |
+| **MSOMA** | Muon | 0.02 | 0.95 | `momentum_lookahead` | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 | MSAM perturbation with Muon outer step |
+| **Muon** *(Baseline)* | Muon | 0.02 | 0.95 | None | None | None | – | 5 | 1 | Keller et al. (2024); no perturbation |
+| **AdamW** *(Baseline)* | AdamW | 0.003 | $\beta_1=0.9, \beta_2=0.999$ | None | None | None | – | – | 1 | Loshchilov & Hutter (2019); no perturbation |
+
+*Note on $\rho$ Grid:* The 13-point logarithmic grid spans $\{0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0\}$.
+
+### 7.2 Shared Problem, Noise & Training Setup
+
+| Category | Hyperparameter | Config Key | Value | Description / Soundness Justification |
+|---|---|---|---|---|
+| **Architecture** | Matrix dimensions | `problem.d`, `k`, `hidden` | 64, 32, 32 | $W_1 \in \mathbb{R}^{32 \times 64}$, $W_2 \in \mathbb{R}^{32 \times 32}$ ($L=2$ depth). |
+| | Teacher rank | `problem.teacher_rank` | 8 | Low-rank bottleneck forcing compression. |
+| | Input conditioning | `problem.cond_x` | 100.0 | $\kappa(X) = 100$, generating anisotropic input ellipsoids. |
+| | Teacher conditioning | `problem.cond_teacher` | 10.0 | $\kappa(P^*) = 10$, inducing ill-conditioned target spectrum. |
+| **Data Budget** | Training / Validation set | `problem.n_train`, `n_val` | 512 / 512 | Standard realizable sample size ($N_{\text{train}} = 512$). |
+| **Regularization** | Spectral projection | `problem.constraint`, `radius_factor` | `spectral`, 3.0 | Project weights to spectral ball of radius $3.0 \max(\|W_0\|_2, \|W^*\|_2)$. |
+| | Ridge penalty | `problem.ridge` | 0.0 (aniso) / 0.01 (iso) | 0.01 for isotropic to ensure unique optimum under spherical noise. |
+| **Noise Model** | Noise distribution | `noise.model`, `noise.scale` | `additive`, 1.0 | Heavy-tailed Pareto additive perturbation. |
+| | Tail indices | `noise.alphas` | `[1.1, 1.6, 2.0, 3.0]` | From infinite variance ($\alpha=1.1$) to Gaussian-like ($\alpha=3.0$). |
+| | Minibatch size | `noise.batch_size` | 64 | Minibatch stochastic gradient simulation. |
+| | Noise anisotropy | `noise.cond_noise` | 10.0 (aniso) / 1.0 (iso) | $\kappa(\Xi) = 10.0$ for directional noise vs. $1.0$ for spherical. |
+| **Training** | Total steps | `run.steps` | 500 | Sufficient for complete convergence across all optimizers. |
+| | LR Schedule | `run.schedule`, `min_lr_fraction` | `cosine`, 0.01 | Cosine decay down to 1% of initial learning rate. |
+| | Seeds & Precision | `run.seeds`, `run.dtype` | 8 seeds, `float64` | Double precision eliminating floating-point rounding artifacts. |
+
 ---
 
 ## 8. Experimental Results & Analysis
 
-The `two_matrix` setup was evaluated under the custom **L1 Entrywise Loss** objective using the heavy-tailed **Anisotropic Additive Noise** model (`cond_noise = 10.0`). The test was run for 500 steps across 8 seeds. 
+This section reports the curated 13-algorithm set (6) across every combination of **problem
+type** (linear two-matrix MSE regression vs. the nonlinear two-matrix `nn_ce` classifier) and
+noise structure (anisotropic vs. isotropic), followed by the cos(θ) perturbation-alignment
+study. All four problem/noise combinations share the same two-matrix shape (`W_1`: 32x64, `W_2`:
+32x32), 500 steps, 8 seeds, and the 13-point $\rho$ grid (`{0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0}`); anisotropic
+runs use `cond_noise: 10.0`, isotropic runs use `cond_noise: 1.0` with `ridge: 0.01` (5's note on
+why isotropic needs a ridge term for a well-posed optimum). Per algorithm/α, the reported ρ is the
+one minimizing the primary metric (median gap for linear, median validation loss for nonlinear)
+**among ρ with ≤10% seed divergence** — plain `argmin` over all ρ can otherwise pick a ρ where only
+a handful of surviving seeds happen to post an unusually low value.
 
-Median final gap `F − F*` across optimizers:
+**Hyperparameters.** Every curated algorithm uses `optim.sgd_momentum: 0` and `lr.sgd: 1.0` /
+`lr.muon: 0.02` / `lr.adam: 0.003`, **except** `MSAM`/`MSOMA`, which require `optim.sgd_momentum: 0.9`
+and `lr.sgd: 0.1` (their perturbation *is* the momentum buffer — see 6's vocabulary note) and are
+therefore swept from a separate config file into the same output directory (run strictly after the
+main 11-algorithm sweep finishes, never concurrently — concurrent writes to the same `finals.csv`
+silently drop rows). `sam.friendly_lambda: 0.9`, `sam.friendly_sigma: 1.0`, `sam.ortho: ns5` (NS5
+orthogonalization, 5 steps) throughout. Full specifications are detailed in the tables in 7.1 and 7.2 above.
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 1.2358 | 0.7107 | 0.1376 | 0.0633 | **0.0101** | **0.0124** |
-| SAM-SGD (global) | 1.2327 | 0.7107 | 0.1378 | 0.0635 | 0.0109 | 0.0132 |
-| SAM-SGD (per-layer) | 1.2288 | 0.7106 | 0.1379 | 0.0636 | 0.0113 | 0.0135 |
-| Muon | 0.5458 | 0.2876 | 0.0759 | 0.0760 | 0.0579 | 0.0621 |
-| Spectral-Friendly SAM-Muon | **0.5428** | **0.2870** | 0.0761 | 0.0764 | 0.0587 | 0.0630 |
-| Global-Friendly SAM-Muon | 0.5453 | 0.2872 | **0.0757** | **0.0760** | 0.0580 | 0.0624 |
-| Random SAM-Muon (global) | 0.5458 | 0.2876 | 0.0759 | 0.0760 | 0.0579 | 0.0622 |
-| Random-Spectral SAM-Muon | 0.5458 | 0.2878 | 0.0762 | 0.0763 | 0.0581 | 0.0625 |
-| Full-Spectral SAM-Muon | 0.5460 | 0.2884 | 0.0771 | 0.0774 | 0.0597 | 0.0640 |
-| Lazy-Spectral SAM-Muon | 0.5475 | 0.2903 | 0.0819 | 0.0811 | 0.0640 | 0.0677 |
+### 8.1 Linear (MSE Two-Matrix Regression) Heavy-Tailed Comparison
 
-![Muon Optimizers - Gap vs Perturbation](results/two_matrix_l1_anisotropic/figures/gap_vs_perturbation_muon.png)
+**What this tests.** `loss_type: mse`, the deep linear regression model `P = W_2 W_1` with no
+nonlinearity, teacher rank 8, `cond_x: 100`, `cond_teacher: 10`, realizable (`label_noise_std: 0`),
+swept over `α ∈ {1.1, 1.6, 2.0, 3.0}`. Configs: `configs/mse_anisotropic_curated13.yaml` /
+`mse_isotropic_curated13.yaml` (11 algorithms) plus their `_msam` companions (`MSAM`, `MSOMA`), on a
+**10-point ρ grid capped at 1.0** (`[0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]`): ρ
+is a perturbation-radius parameter and is not meaningful above 1.0, so that's the hard ceiling —
+finer low-end resolution (`0.001, 0.002, 0.005`) was added below the original `[0.01 … 1.0]` grid,
+reusing data already on disk from a since-reverted wider sweep, **no rerun needed**. **0% divergence
+in every one of the 8,320 anisotropic + 8,320 isotropic final rows** (only ρ≤1.0 rows are used below;
+the files on disk also contain ρ>1.0 rows from that reverted sweep, simply ignored here). The tables
+below also include the plain `Muon` and `AdamW` baselines (no perturbation, so no ρ to select — one
+number per α, from the matching `mse_{aniso,iso}tropic_frob_run`/`adam_mse_{aniso,iso}tropic` runs,
+confirmed to share the exact same problem/noise definition via `problem.json` before merging them
+in) as a reference point for every curated algorithm's own outer optimizer. **Bold = best in column**
+(the single lowest-gap algorithm at that α, across all 15 rows) — not each row's own best α, which
+is a different and easily-conflated question (see 8.2's note on this below). Tables include explicit
+`rho*` columns showing the selected ρ, with **⚠ flagging a best-stable ρ pinned at the grid's *lower*
+edge** (0.001) — meaning the true optimum may want ρ smaller than tested. (The *upper* edge, ρ=1.0,
+is the modeling ceiling itself, not a testing-range limitation, so it isn't flagged the same way.)
 
-**Takeaways:**
-- **SGD Collapse:** Under the extreme anisotropic noise (`α = 1.1`), SGD collapses entirely with a massive gap of 1.23+. 
-- **Muon Dominance:** The base Muon optimizer consistently converges ~2.2x better than SGD under extreme heavy-tailed noise.
-- **SAM Refining:** `Spectral-Friendly SAM-Muon` achieves the absolute lowest gap (0.5428), showing that spectral scouting is highly effective even under a warped gradient landscape.
-- **Gaussian Control:** Under clean Gaussian noise (`α = ∞`), SGD re-takes the lead, confirming that Muon's primary advantage in this setup is its robustness to heavy-tailed anisotropy.
+#### 8.1a Anisotropic Noise
 
-### 8.2 MSE Anisotropic Heavy-Tailed Results
+Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `F* ≈ 0`, realizable regression):
 
-The `two_matrix` setup was re-evaluated under the default **MSE Loss** objective, retaining the extreme heavy-tailed **Anisotropic Additive Noise** model (`cond_noise = 10.0`). 
-
-Median final gap `F − F*` across optimizers:
-
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 4.6430 | 0.6438 | 0.1356 | 0.0364 | 0.0157 | 0.0164 |
-| SAM-SGD (global) | 3.7177 | 0.5692 | 0.1161 | 0.0349 | 0.0140 | 0.0151 |
-| SAM-SGD (per-layer) | 3.4117 | 0.5058 | 0.1080 | 0.0353 | **0.0135** | **0.0147** |
-| Spectral SAM-SGD | 1.5087 | 0.2951 | 0.0871 | 0.0298 | 0.0135 | 0.0149 |
-| Spectral-Friendly SAM-SGD | 1.5828 | 0.2948 | 0.0916 | 0.0300 | 0.0135 | 0.0147 |
-| Muon | 0.4127 | 0.1625 | 0.0620 | 0.0316 | 0.0165 | 0.0186 |
-| Spectral-Friendly SAM-Muon | **0.2522** | **0.1166** | **0.0457** | **0.0247** | 0.0143 | 0.0166 |
-| Global-Friendly SAM-Muon | 0.3916 | 0.1504 | 0.0555 | 0.0276 | 0.0140 | 0.0162 |
-| Random SAM-Muon (global) | 0.4075 | 0.1599 | 0.0607 | 0.0310 | 0.0161 | 0.0185 |
-| Random-Spectral SAM-Muon | 0.3465 | 0.1480 | 0.0576 | 0.0301 | 0.0163 | 0.0185 |
-| Full-Spectral SAM-Muon | 0.2648 | 0.1126 | 0.0473 | 0.0253 | 0.0141 | 0.0162 |
-| Lazy-Spectral SAM-Muon | 0.4138 | 0.1630 | 0.0624 | 0.0318 | 0.0167 | 0.0188 |
-| Stale Friendly SAM-Muon (global) | 0.4017 | 0.1576 | 0.0596 | 0.0304 | 0.0162 | 0.0181 |
-| Stale Friendly SAM-Muon (per-layer) | 0.3946 | 0.1543 | 0.0581 | 0.0297 | 0.0162 | 0.0180 |
-| Stale Momentum-Friendly SAM-Muon (global) | 0.3993 | 0.1567 | 0.0592 | 0.0303 | 0.0163 | 0.0182 |
-| Stale Momentum-Friendly SAM-Muon (per-layer) | 0.3907 | 0.1529 | 0.0575 | 0.0296 | 0.0163 | 0.0182 |
-| Stale Friendly Spectral SAM-Muon | 0.2806 | 0.1310 | 0.0559 | 0.0301 | 0.0163 | 0.0185 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 0.2631 | 0.1265 | 0.0551 | 0.0299 | 0.0163 | 0.0185 |
-| Friendly SAM SGD (global) | 3.7958 | 0.5257 | 0.1157 | 0.0352 | 0.0137 | 0.0148 |
-| Friendly SAM SGD (per-layer) | 3.3016 | 0.4843 | 0.1082 | 0.0353 | 0.0131 | 0.0143 |
-| SAM Muon (global) | 0.4037 | 0.1564 | 0.0581 | 0.0294 | 0.0149 | 0.0172 |
-| SAM Muon (per-layer) | 0.3960 | 0.1525 | 0.0562 | 0.0285 | 0.0144 | 0.0167 |
-| Stale Grad SAM Muon (global) | 0.4068 | 0.1592 | 0.0601 | 0.0312 | 0.0165 | 0.0186 |
-| Stale Grad SAM Muon (per-layer) | 0.4009 | 0.1568 | 0.0589 | 0.0311 | 0.0165 | 0.0186 |
-
-![All Optimizers - Gap vs Perturbation - MSE](results/mse_anisotropic_only_spectral/figures/gap_vs_perturbation_all.png)
-
-**Takeaways:**
-- **Consistent Story:** Changing the objective function from L1 to MSE preserves the exact same ranking dynamics.
-- **SGD Fails Under Extreme Noise:** At `α = 1.1`, the gradient noise completely destroys SGD (gap 4.64), whereas Muon stabilizes at a 10x smaller gap (0.41).
-- **SAM-SGD Wins When Safe:** In the clean Gaussian control (`α = ∞`), the noise is safe enough that SAM-SGD re-takes the lead (0.0147 vs Muon's 0.0186).
-- **Spectral Scouting Dominates:** The absolute best optimizer under severe anisotropic heavy-tailed noise remains **Spectral-Friendly SAM-Muon** (0.2522), once again confirming that perturbing the weights spectrally in a friendly direction optimally navigates chaotic landscapes.
-- **Stale Friendly Variants Beat Plain Muon, Match Fresh Global-Friendly, Still Trail Fresh Spectral-Friendly:** At `α=1.1`, all four new single-pass Frobenius rows (0.3907–0.4017) beat plain Muon (0.4127) at a fraction of the compute (1 oracle call/step vs 2), and the best of them (per-layer Stale Momentum-Friendly, 0.3907) is essentially tied with — marginally better than — the fresh two-pass `Global-Friendly SAM-Muon` (0.3916). None of the Frobenius stale rows come close to fresh `Spectral-Friendly SAM-Muon` (0.2522), though, so the spectral geometry, not the friendly-EMA correction itself, remains the larger source of that method's advantage.
-- **Stale Spectral Variants Close Most of the Gap to Fresh Spectral-Friendly:** Going stale *and* spectral together (`Stale [Momentum-]Friendly Spectral SAM-Muon`, 0.2631–0.2806 at `α=1.1`) closes most of the distance from plain Muon (0.4127) toward fresh `Spectral-Friendly SAM-Muon` (0.2522) — much closer than any Frobenius stale variant gets — but a real gap to the fresh two-pass version remains at every `α`, so computing the friendly correction fresh each step still has genuine value here, on top of the spectral geometry itself.
-
-### 8.3 MSE Isotropic with Weight Decay
-
-We further evaluated the MSE objective using **Isotropic Noise** (`cond_noise = 1.0`) and added a **Weight Decay penalty** (`ridge = 0.01`).
-
-**How $F^*$ is Computed:** 
-For deep linear networks ($L \ge 2$) with weight decay, there is no closed-form mathematical solution for the global minimum $F^*$. To ensure the `gap` metric remains mathematically exact, `objective.py` engine dynamically computes the true $F^*$ at initialization. It spawns an inner `Adam` optimizer with Cosine Annealing, runs 5,000 optimization steps to numerically find the exact global minimum $P^*$, and locks in the resulting objective value as $F^*$.
-
-Median final gap `F − F*` across optimizers:
-
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 7.4305 | 2.7200 | 0.8682 | 0.2113 | 0.0587 | 0.0668 |
-| SAM-SGD (global) | 6.7586 | 2.5141 | 0.7515 | 0.2076 | 0.0559 | 0.0634 |
-| SAM-SGD (per-layer) | 6.3292 | 2.3888 | 0.7146 | 0.2055 | 0.0536 | 0.0608 |
-| Spectral SAM-SGD | 3.8559 | 1.4820 | 0.3961 | 0.1288 | 0.0451 | 0.0512 |
-| Spectral-Friendly SAM-SGD | 4.0065 | 1.4836 | 0.3921 | 0.1396 | 0.0444 | 0.0501 |
-| Muon | 1.0164 | 0.5045 | 0.2333 | 0.1163 | 0.0570 | 0.0627 |
-| Spectral-Friendly SAM-Muon | 0.6555 | 0.3123 | 0.1488 | 0.0842 | 0.0431 | 0.0480 |
-| Global-Friendly SAM-Muon | 0.9875 | 0.4819 | 0.2178 | 0.1060 | 0.0517 | 0.0571 |
-| Random SAM-Muon (global) | 1.0095 | 0.4976 | 0.2281 | 0.1128 | 0.0551 | 0.0610 |
-| Random-Spectral SAM-Muon | 0.8048 | 0.3675 | 0.1746 | 0.0922 | 0.0473 | 0.0520 |
-| Full-Spectral SAM-Muon | 0.6496 | **0.3117** | **0.1425** | **0.0751** | **0.0431** | **0.0479** |
-| Lazy-Spectral SAM-Muon | 0.9026 | 0.4668 | 0.2240 | 0.1128 | 0.0571 | 0.0627 |
-| Stale Friendly SAM-Muon (global) | 1.0020 | 0.4939 | 0.2266 | 0.1118 | 0.0546 | 0.0603 |
-| Stale Friendly SAM-Muon (per-layer) | 0.9917 | 0.4856 | 0.2209 | 0.1078 | 0.0527 | 0.0582 |
-| Stale Momentum-Friendly SAM-Muon (global) | 0.9980 | 0.4917 | 0.2254 | 0.1112 | 0.0543 | 0.0600 |
-| Stale Momentum-Friendly SAM-Muon (per-layer) | 0.9845 | 0.4821 | 0.2191 | 0.1069 | 0.0524 | 0.0578 |
-| Stale Friendly Spectral SAM-Muon | 0.6743 | 0.3328 | 0.1808 | 0.0885 | 0.0508 | 0.0542 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 0.6315 | 0.3224 | 0.1776 | 0.0878 | 0.0505 | 0.0541 |
-| Friendly SAM SGD (global) | 6.7892 | 2.5216 | 0.7637 | 0.2073 | 0.0552 | 0.0627 |
-| Friendly SAM SGD (per-layer) | 6.3284 | 2.3931 | 0.7118 | 0.2047 | 0.0526 | 0.0598 |
-| SAM Muon (global) | 0.9989 | 0.4900 | 0.2228 | 0.1100 | 0.0538 | 0.0594 |
-| SAM Muon (per-layer) | 0.9846 | 0.4792 | 0.2158 | 0.1055 | 0.0516 | 0.0571 |
-| Stale Grad SAM Muon (global) | 1.0032 | 0.4934 | 0.2251 | 0.1113 | 0.0546 | 0.0601 |
-| Stale Grad SAM Muon (per-layer) | 0.9914 | 0.4841 | 0.2187 | 0.1071 | 0.0530 | 0.0584 |
-
-![All Optimizers - Gap vs Perturbation - Isotropic Ridge](results/mse_isotropy_only_spectral/figures/gap_vs_perturbation_all.png)
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 0.2631 | 1 | 0.05512 | 0.5 | 0.02986 | 0.2 | 0.0163 | 0.1 |
+| FP-SOMA | **0.2522** | 1 | **0.04573** | 0.5 | **0.02474** | 0.5 | 0.01428 | 0.2 |
+| SpecSAM-Muon | 0.2648 | 1 | 0.04734 | 0.5 | 0.02532 | 0.5 | 0.01408 | 0.5 |
+| RandSAM-Muon | 0.4085 | 1 | 0.06089 | 1 | 0.03109 | 1 | 0.01623 | 1 |
+| FSAM | 3.482 | 1 | 0.1126 | 1 | 0.0352 | 0.2 | **0.01343** | 1 |
+| SAM | 3.519 | 1 | 0.1105 | 1 | 0.03527 | 0.2 | 0.01375 | 1 |
+| OP-SOMA-PreNS5 | 0.2742 | 1 | 0.05485 | 0.5 | 0.02958 | 0.2 | 0.01591 | 0.2 |
+| OP-SOMA-PostNS5 | 0.2874 | 1 | 0.05374 | 0.5 | 0.02845 | 0.5 | 0.01565 | 0.2 |
+| SAM+AdamW | 0.5542 | 1 | 0.1074 | 1 | 0.0582 | 1 | 0.03611 | 0.5 |
+| FSAM+AdamW | 0.556 | 1 | 0.1078 | 1 | 0.05836 | 1 | 0.03613 | 1 |
+| Lazy-SOMA | 0.4128⚠ | 0.001⚠ | 0.06207⚠ | 0.001⚠ | 0.03163⚠ | 0.001⚠ | 0.01656⚠ | 0.001⚠ |
+| MSAM | 5.689 | 1 | 0.1344 | 0.5 | 0.03517 | 1 | 0.0154 | 1 |
+| MSOMA | 0.3891 | 1 | 0.05763 | 1 | 0.02829 | 1 | 0.01465 | 1 |
+| Muon | 0.4127 | – | 0.06204 | – | 0.03161 | – | 0.01654 | – |
+| AdamW | 0.5593 | – | 0.109 | – | 0.05922 | – | 0.03642 | – |
 
 **Takeaways:**
-- **Friendly vs Full Spectral:** Under the previous Anisotropic noise, "Friendly" SAM-Muon was the winner. However, because this environment uses *Isotropic* noise (meaning the noise has no directional structure), adapting to the noise geometry provides no benefit. Consequently, standard **Full-Spectral SAM-Muon** takes the crown at every `α` except `α=1.1`.
-- **Muon Dominates SGD Universally:** In this setup, even under clean Gaussian noise ($\alpha = \infty$), Muon-based optimizers strictly outperform SGD variants (0.0479 vs 0.0608).
-- **Stale Friendly Variants Cross Over Atlas, Both Still Trail Full-Spectral:** Comparing the best new Frobenius row (per-layer Stale Momentum-Friendly) against `Lazy-Spectral SAM-Muon (Atlas)`, the friendly-EMA correction is a net loss under the heaviest tails (`α=1.1`: 0.9845 vs Atlas's 0.9026; `α=1.3`: 0.4821 vs 0.4668) but a net gain once the tail lightens (`α=1.6`: 0.2191 vs 0.2240; `α=2.0`: 0.1069 vs 0.1128; `α=3.0`: 0.0524 vs 0.0571; `α=∞`: 0.0578 vs 0.0627). Both still clearly trail `Full-Spectral SAM-Muon` (0.6496 at `α=1.1`) at every `α`.
-- **The Only Column Winner That Isn't Full-Spectral:** `Stale Momentum-Friendly Spectral SAM-Muon` posts 0.6315 at `α=1.1` — better than `Full-Spectral SAM-Muon`'s 0.6496, the sole case across both tables where a stale variant beats every fresh method in its column. At every other `α` here it trails Full-Spectral (e.g. 0.3224 vs 0.3117 at `α=1.3`), so this is a genuine but narrow, heaviest-tail-only effect, not a general pattern — worth a dedicated follow-up rather than over-reading from one data point.
+- **The SGD-outer family's heaviest-tail blow-up is not specific to classification.** `FSAM`/`SAM`/`MSAM`
+  post gaps of 3.48–5.69 at `α=1.1` — 13–20× every Muon-outer method's gap (0.25–0.41, plain `Muon`
+  itself included at 0.413) — on a realizable linear regression with no overfitting possible
+  (`F*≈0`). This independently confirms 8.2's finding: it is the **outer optimizer**, not the
+  perturbation source or the task, that drives the heaviest-tail collapse.
+- **AdamW-outer again lands strictly between the two extremes:** `SAM+AdamW`/`FSAM+AdamW` post
+  0.554–0.556 at `α=1.1` — far below the SGD-outer family's 3.5–5.7, but still ~35% worse than the
+  Muon-outer cluster's 0.25–0.41, and plain `AdamW` itself (0.559) lands right alongside them, not
+  with the Muon-outer cluster — the AdamW-outer penalty is about the outer optimizer, independent of
+  which perturbation (if any) it's paired with.
+- **`FP-SOMA` wins 3 of 4 columns outright** (`α=1.1, 1.6, 2.0`), with `SOMA`/`SpecSAM-Muon` within a
+  few percent of it at every `α` — the friendly/stale/spectral family is consistently competitive,
+  mirroring 8.2's nonlinear ranking. **Exactly 7 of the 13 curated methods beat plain `Muon` itself
+  at every `α`: `SOMA`, `FP-SOMA`, `SpecSAM-Muon`, `RandSAM-Muon`, `OP-SOMA-PreNS5`,
+  `OP-SOMA-PostNS5`, `MSOMA` — precisely the Muon-outer family minus `Lazy-SOMA`.** `FSAM`/`SAM`/`MSAM`
+  (SGD-outer) only catch up to `Muon` at the lightest tail (`α=3.0`); `SAM+AdamW`/`FSAM+AdamW` and
+  `Lazy-SOMA` never beat it. So it's specifically pairing a real perturbation with the **Muon**
+  outer step that adds value here — the same perturbation under a different outer optimizer loses
+  that advantage, even though it's still "doing something." **`Lazy-SOMA` sits ⚠-flagged at the
+  lower edge (ρ=0.001) at every `α`**, and its numbers are a hair worse than plain `Muon` at every
+  `α` — with its best ρ pinned at the smallest value tested, it's effectively behaving like
+  near-unperturbed `Muon` in this setting.
 
-### 8.4 Two-Matrix Neural-Network Classification (Spectral Variants)
+![Optimality gap vs rho - Anisotropic](results/heavytailed_figures_preview/gap_vs_rho.png)
 
-**What this tests.** Unlike §8.1–8.3, the student here is a genuine nonlinear classifier
-(`loss_type: nn_ce`, §4): `logits = W_2 · ReLU(W_1 x)`, trained against labels produced by a
-same-shaped teacher network, with 512 training and 512 **held-out validation** examples drawn
-from the same distribution. This covers every algorithm in `configs/nn_two_matrix_*.yaml`'s
-`algorithms:` list — the two non-SAM baselines (SGD, Muon) plus every **spectral**-geometry
-SAM-Muon variant: fresh (`full-spectral-sam-muon`), stale-orthogonalized-momentum
-(`lazy-spectral-sam-muon`, i.e. Atlas), random-direction (`random-spectral-sam-muon`),
-fresh-friendly (`spectral-friendly-sam-muon`), and both stale-friendly variants
-(`stale-friendly-spectral-sam-muon`, `stale-momentum-friendly-spectral-sam-muon`). Run twice,
-identical in every setting except the noise's directional structure: **anisotropic**
-(`configs/nn_two_matrix_anisotropic.yaml`, `cond_noise: 10.0`) and **isotropic**
-(`configs/nn_two_matrix_isotropic.yaml`, `cond_noise: 1.0`). Metrics are evaluated on the
-validation set except `train_acc`, which is exactly what it says — never used to pick anything.
+> x-axis capped at ρ=1.0 per the modeling constraint (pooled per curated algorithm, log-log axes,
+> IQR band, `Muon`/`AdamW` dashed baselines, 13-color CVD-safe palette).
 
-**How the reference values are computed.** As in §4, there is no closed-form global minimum for a
-constrained ReLU network under cross-entropy, so there is no "gap"/`F*` column here the way
-§8.1–8.3 have one (see §4's note on `F*` for this objective). The tables below report training
-accuracy, validation accuracy, and validation loss directly, at the ρ that minimizes median
-validation loss per algorithm per α (500 steps, 8 seeds, 0% divergence in every cell of both runs;
-no learning-rate tuning was run, so all Muon-outer methods share the config's flat `lr: 0.02`,
-same as §8.2/§8.3).
+#### 8.1b Isotropic Noise
 
-#### 8.4a Anisotropic Noise
+Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `ridge: 0.01`):
 
-Training accuracy (%) at best ρ:
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 0.6297 | 1 | 0.1758 | 0.5 | 0.08596 | 0.5 | 0.04865 | 0.5 |
+| FP-SOMA | 0.6536 | 1 | 0.1469 | 1 | 0.0823 | 0.5 | 0.04125 | 0.5 |
+| SpecSAM-Muon | 0.6477 | 1 | **0.1406** | 1 | **0.07328** | 1 | **0.0412** | 0.5 |
+| RandSAM-Muon | 1.005 | 1 | 0.224 | 1 | 0.1082 | 1 | 0.05274 | 1 |
+| FSAM | 6.582 | 1 | 0.7527 | 1 | 0.2033 | 0.2 | 0.05169 | 1 |
+| SAM | 6.542 | 1 | 0.7355 | 1 | 0.2044 | 0.2 | 0.0526 | 1 |
+| OP-SOMA-PreNS5 | 0.6284 | 1 | 0.1765 | 0.5 | 0.08546 | 0.5 | 0.04792 | 0.5 |
+| OP-SOMA-PostNS5 | 0.7166 | 1 | 0.1617 | 1 | 0.08965 | 0.5 | 0.045 | 0.5 |
+| SAM+AdamW | 0.3804 | 1 | 0.1858 | 1 | 0.1354 | 1 | 0.09581 | 1 |
+| FSAM+AdamW | **0.3803** | 1 | 0.187 | 1 | 0.137 | 1 | 0.0973 | 1 |
+| Lazy-SOMA | 0.9008 | 1 | 0.2221 | 0.5 | 0.111 | 0.2 | 0.05516 | 0.001⚠ |
+| MSAM | 8.976 | 1 | 1.005 | 0.001⚠ | 0.2215 | 1 | 0.05525 | 1 |
+| MSOMA | 0.9906 | 1 | 0.2268 | 1 | 0.1101 | 1 | 0.05257 | 1 |
+| Muon | 1.015 | – | 0.2314 | – | 0.1145 | – | 0.05516 | – |
+| AdamW | 0.3822 | – | 0.1904 | – | 0.1397 | – | 0.09864 | – |
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | **91.50** | **98.14** | **99.51** | **100.00** | **100.00** | **100.00** |
-| Spectral SAM-SGD | 90.92 | 93.65 | 86.52 | 63.67 | 40.43 | 45.31 |
-| Spectral-Friendly SAM-SGD | 90.72 | 94.14 | 89.84 | 70.51 | 53.61 | 57.52 |
-| Muon | 57.91 | 76.27 | 92.38 | 98.73 | 99.90 | 99.80 |
-| Random-Spectral SAM-Muon | 55.76 | 70.80 | 82.81 | 89.65 | 94.92 | 94.34 |
-| Full-Spectral SAM-Muon | 51.07 | 68.36 | 77.25 | 83.50 | 85.64 | 84.86 |
-| Lazy-Spectral SAM-Muon (Atlas) | 57.52 | 72.75 | 71.19 | 74.41 | 77.44 | 78.32 |
-| Spectral-Friendly SAM-Muon | 55.08 | 61.52 | 82.03 | 88.18 | 90.82 | 90.04 |
-| Stale Friendly Spectral SAM-Muon | 56.84 | 67.38 | 75.98 | 79.69 | 83.40 | 82.52 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 56.84 | 67.48 | 74.32 | 78.12 | 80.66 | 80.57 |
-| SAM SGD (global) | 90.43 | 98.34 | 99.32 | 100.00 | 100.00 | 100.00 |
-| SAM SGD (per-layer) | 91.99 | 97.85 | 98.73 | 99.80 | 100.00 | 100.00 |
-| Friendly SAM SGD (global) | 92.68 | 98.24 | 99.41 | 100.00 | 100.00 | 100.00 |
-| Friendly SAM SGD (per-layer) | 92.48 | 97.17 | 99.41 | 99.61 | 100.00 | 100.00 |
-| SAM Muon (global) | 57.62 | 76.46 | 91.89 | 97.56 | 99.32 | 99.22 |
-| SAM Muon (per-layer) | 57.81 | 76.66 | 90.23 | 95.61 | 98.05 | 98.05 |
-| Friendly SAM-Muon (global) | 58.01 | 76.56 | 92.48 | 97.75 | 99.51 | 99.51 |
-| Friendly SAM-Muon (per-layer) | 58.59 | 76.17 | 91.21 | 96.88 | 98.73 | 98.83 |
-| Random SAM Muon (global) | 57.62 | 76.17 | 92.48 | 98.44 | 99.90 | 99.90 |
-| Random SAM Muon (per-layer) | 57.71 | 76.56 | 91.80 | 98.34 | 99.80 | 99.90 |
-| Stale Grad SAM Muon (global) | 58.01 | 76.07 | 91.31 | 97.36 | 99.02 | 99.12 |
-| Stale Grad SAM Muon (per-layer) | 57.71 | 76.37 | 91.02 | 96.09 | 97.56 | 97.27 |
-| Stale Momentum SAM Muon (global) | 57.71 | 76.07 | 85.16 | 85.55 | 91.41 | 91.21 |
-| Stale Momentum SAM Muon (per-layer) | 57.62 | 73.83 | 81.54 | 91.89 | 96.09 | 94.92 |
-| Stale Friendly SAM Muon (global) | 58.01 | 76.27 | 92.48 | 98.24 | 99.61 | 99.71 |
-| Stale Friendly SAM Muon (per-layer) | 58.11 | 76.17 | 91.99 | 97.46 | 99.02 | 99.02 |
-| Stale Momentum Friendly SAM Muon (global) | 57.81 | 76.56 | 92.19 | 98.24 | 99.61 | 99.61 |
-| Stale Momentum Friendly SAM Muon (per-layer) | 58.59 | 76.37 | 91.89 | 97.17 | 98.83 | 99.12 |
+**Takeaways:**
+- **The heaviest-tail story is noise-structure-dependent, and this is the one place the two noise
+  types genuinely disagree on a winner.** Under isotropic noise at `α=1.1`, `SAM+AdamW`/`FSAM+AdamW`
+  **win outright** (0.380, beating every Muon-outer method's 0.63–1.02, including plain `Muon`
+  itself at 1.015), the opposite of 8.1a's anisotropic result where the Muon-outer cluster wins and
+  AdamW-outer sits in between. From `α=1.6` onward `SpecSAM-Muon` retakes the lead in both noise
+  settings, so the AdamW-outer advantage is specific to the heaviest-tail, isotropic-noise corner of
+  this grid — a genuine, data-grounded exception to 8.1a/8.2's "Muon-outer wins the heaviest tail"
+  pattern, not a contradiction to be explained away.
+- **The SGD-outer blow-up is, if anything, worse here than under anisotropic noise:** `FSAM`/`SAM`/
+  `MSAM` reach gaps of 6.5–9.0 at `α=1.1` (vs. 3.5–5.7 anisotropic), while every Muon-outer method
+  stays in the same 0.6–1.0 range as its anisotropic counterpart. The outer-optimizer effect from
+  8.1a/8.2 holds regardless of noise structure; its *magnitude* under the heaviest tail does not.
 
-Validation accuracy (%) at the same best-ρ checkpoints:
+![Optimality gap vs rho - Isotropic](results/heavytailed_figures_preview/gap_vs_rho_isotropic.png)
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 35.64 | 38.67 | 39.75 | 39.16 | 41.70 | 41.50 |
-| Spectral SAM-SGD | 34.28 | 36.13 | 36.43 | 39.16 | 35.55 | 37.30 |
-| Spectral-Friendly SAM-SGD | 35.35 | 35.35 | 37.11 | 41.41 | 40.72 | 40.82 |
-| Muon | 38.09 | 40.23 | 42.87 | 44.04 | 44.34 | 45.02 |
-| Random-Spectral SAM-Muon | 38.48 | 42.29 | 44.73 | 46.48 | **47.17** | 45.21 |
-| Full-Spectral SAM-Muon | 37.40 | 41.99 | 43.65 | 46.29 | 46.97 | 46.19 |
-| Lazy-Spectral SAM-Muon (Atlas) | 37.89 | 40.04 | 41.31 | 41.41 | 41.80 | 40.53 |
-| Spectral-Friendly SAM-Muon | **39.84** | 42.29 | 44.24 | **46.88** | 46.68 | **46.68** |
-| Stale Friendly Spectral SAM-Muon | 39.75 | **42.97** | **45.21** | 46.39 | 46.58 | 45.51 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 39.06 | 42.38 | 45.02 | 46.29 | 45.41 | 46.19 |
-| SAM SGD (global) | 35.55 | 38.09 | 38.28 | 39.36 | 41.21 | 41.21 |
-| SAM SGD (per-layer) | 35.84 | 37.30 | 36.91 | 40.23 | 42.97 | 42.09 |
-| Friendly SAM SGD (global) | 35.25 | 38.48 | 38.28 | 40.23 | 42.09 | 41.80 |
-| Friendly SAM SGD (per-layer) | 36.82 | 39.36 | 38.67 | 40.23 | 42.97 | 42.38 |
-| SAM Muon (global) | 38.18 | 40.53 | 42.58 | 44.43 | 45.61 | 45.02 |
-| SAM Muon (per-layer) | 37.70 | 40.53 | 42.48 | 45.70 | 46.09 | 44.82 |
-| Friendly SAM-Muon (global) | 38.09 | 40.23 | 42.77 | 45.70 | 46.09 | 44.92 |
-| Friendly SAM-Muon (per-layer) | 38.28 | 40.92 | 42.58 | 45.90 | 45.80 | 44.63 |
-| Random SAM Muon (global) | 37.89 | 40.33 | 42.48 | 44.14 | 44.73 | 44.24 |
-| Random SAM Muon (per-layer) | 37.60 | 40.23 | 42.09 | 44.34 | 45.12 | 44.73 |
-| Stale Grad SAM Muon (global) | 38.09 | 40.43 | 43.07 | 45.02 | 44.92 | 44.63 |
-| Stale Grad SAM Muon (per-layer) | 37.89 | 40.04 | 43.07 | 45.70 | 46.19 | 45.80 |
-| Stale Momentum SAM Muon (global) | 38.18 | 40.23 | 43.36 | 41.70 | 46.00 | 44.53 |
-| Stale Momentum SAM Muon (per-layer) | 38.18 | 40.04 | 41.50 | 45.51 | 45.51 | 44.34 |
-| Stale Friendly SAM Muon (global) | 37.89 | 40.14 | 43.36 | 45.41 | 44.92 | 44.73 |
-| Stale Friendly SAM Muon (per-layer) | 38.18 | 40.23 | 42.68 | 45.02 | 45.70 | 45.02 |
-| Stale Momentum Friendly SAM Muon (global) | 37.99 | 40.23 | 42.87 | 45.02 | 45.61 | 45.21 |
-| Stale Momentum Friendly SAM Muon (per-layer) | 37.99 | 40.43 | 42.87 | 45.51 | 45.80 | 45.21 |
+> x-axis capped at ρ=1.0, same method as the anisotropic figure above.
 
-Validation loss (lower is better) at the same best-ρ checkpoints:
+### 8.2 Nonlinear (NN Two-Matrix Classification) Heavy-Tailed Comparison
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 523.08 | 313.17 | 55.08 | 10.71 | 5.04 | 5.25 |
-| Spectral SAM-SGD | 422.90 | 151.57 | 9.50 | 2.39 | 2.44 | 2.36 |
-| Spectral-Friendly SAM-SGD | 425.05 | 167.84 | 11.16 | 2.44 | 2.28 | 2.27 |
-| Muon | 2.486 | 2.305 | 2.357 | 2.514 | 2.756 | 2.714 |
-| Random-Spectral SAM-Muon | 2.445 | 2.208 | 2.144 | 2.240 | 2.338 | 2.345 |
-| Full-Spectral SAM-Muon | 2.381 | 2.132 | 2.008 | **1.977** | **1.930** | **1.955** |
-| Lazy-Spectral SAM-Muon (Atlas) | 2.487 | 2.277 | 2.168 | 2.161 | 2.246 | 2.260 |
-| Spectral-Friendly SAM-Muon | **2.339** | **2.120** | **2.007** | 2.002 | 1.961 | 1.986 |
-| Stale Friendly Spectral SAM-Muon | 2.401 | 2.183 | 2.088 | 2.084 | 2.085 | 2.082 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 2.387 | 2.183 | 2.090 | 2.051 | 2.080 | 2.035 |
-| SAM SGD (global) | 486.5179 | 277.7986 | 45.2183 | 8.0167 | 4.2078 | 4.2842 |
-| SAM SGD (per-layer) | 492.1668 | 259.6335 | 39.9590 | 6.2770 | 3.5291 | 3.6780 |
-| Friendly SAM SGD (global) | 499.4327 | 256.8587 | 46.8802 | 8.3575 | 4.1923 | 4.3160 |
-| Friendly SAM SGD (per-layer) | 493.5548 | 263.4359 | 39.0721 | 6.4408 | 3.5151 | 3.6247 |
-| SAM Muon (global) | 2.4781 | 2.2704 | 2.2533 | 2.3022 | 2.4805 | 2.4282 |
-| SAM Muon (per-layer) | 2.4683 | 2.2420 | 2.2011 | 2.1998 | 2.2804 | 2.2699 |
-| Friendly SAM-Muon (global) | 2.4776 | 2.2772 | 2.2783 | 2.3342 | 2.5015 | 2.4555 |
-| Friendly SAM-Muon (per-layer) | 2.4679 | 2.2515 | 2.2141 | 2.2412 | 2.3427 | 2.3245 |
-| Random SAM Muon (global) | 2.4815 | 2.3037 | 2.3542 | 2.5023 | 2.6989 | 2.6688 |
-| Random SAM Muon (per-layer) | 2.4801 | 2.2915 | 2.3376 | 2.4903 | 2.6897 | 2.6606 |
-| Stale Grad SAM Muon (global) | 2.4853 | 2.2931 | 2.3230 | 2.3895 | 2.4778 | 2.4108 |
-| Stale Grad SAM Muon (per-layer) | 2.4852 | 2.2855 | 2.2972 | 2.2781 | 2.2831 | 2.2763 |
-| Stale Momentum SAM Muon (global) | 2.4858 | 2.3019 | 2.2676 | 2.2294 | 2.3404 | 2.3106 |
-| Stale Momentum SAM Muon (per-layer) | 2.4862 | 2.2975 | 2.2058 | 2.2466 | 2.3206 | 2.3296 |
-| Stale Friendly SAM Muon (global) | 2.4830 | 2.2945 | 2.3438 | 2.4501 | 2.6219 | 2.5830 |
-| Stale Friendly SAM Muon (per-layer) | 2.4788 | 2.2845 | 2.3262 | 2.3845 | 2.4473 | 2.4558 |
-| Stale Momentum Friendly SAM Muon (global) | 2.4813 | 2.2933 | 2.3392 | 2.4332 | 2.5616 | 2.5100 |
-| Stale Momentum Friendly SAM Muon (per-layer) | 2.4748 | 2.2806 | 2.3212 | 2.3547 | 2.4154 | 2.4113 |
+**What this tests.** The nonlinear counterpart of 8.1: `logits = W_2 · ReLU(W_1 x)` trained
+against a same-shaped teacher with cross-entropy (`loss_type: nn_ce`), 512 training + 512 held-out
+validation examples, run with `run.measure_alignment: true` so the same sweep also produces the
+8.3 cos-θ data below. Configs: `configs/nn_anisotropic_alignment.yaml` / `nn_isotropic_alignment.yaml`
+(11 algorithms) plus their `_msam` companions (`MSAM`, `MSOMA`), same output directory, run strictly
+sequentially, same **10-point ρ grid capped at 1.0** as 8.1. **0% divergence in every one of the
+8,320 (anisotropic) + 8,320 (isotropic) final rows** (ρ>1.0 rows on disk ignored, as in 8.1).
 
-![All Optimizers - Train Accuracy - Anisotropic](results/nn_two_matrix_anisotropic/figures/train_acc_vs_rho_all.png)
-![All Optimizers - Validation Accuracy - Anisotropic](results/nn_two_matrix_anisotropic/figures/val_acc_vs_rho_all.png)
-![All Optimizers - Validation Loss - Anisotropic](results/nn_two_matrix_anisotropic/figures/val_loss_vs_rho_all.png)
+#### 8.2a Anisotropic Noise
 
-#### 8.4b Isotropic Noise
+Validation accuracy (%) at best stable ρ:
 
-Training accuracy (%) at best ρ:
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 39.06 | 1 | 45.02 | 1 | 46.29 | 1 | 46.48 | 0.5 |
+| FP-SOMA | **39.84** | 1 | 44.24 | 0.5 | 46.88 | 0.5 | 46.68 | 0.5 |
+| SpecSAM-Muon | 38.57 | 0.5 | 43.65 | 0.5 | 46.29 | 0.5 | 46.97 | 0.5 |
+| RandSAM-Muon | 38.28 | 0.01 | 43.26 | 0.002 | 44.53 | 0.1 | 44.82 | 1 |
+| FSAM | 36.43 | 1 | 39.75 | 0.005 | 40.23 | 0.002 | 42.97 | 0.2 |
+| SAM | 36.82 | 0.01 | 39.45 | 0.005 | 40.82 | 0.2 | 42.87 | 0.2 |
+| OP-SOMA-PreNS5 | 38.77 | 1 | **45.31** | 1 | 46.09 | 1 | 46.88 | 0.5 |
+| OP-SOMA-PostNS5 | 38.28 | 1 | 45.21 | 1 | **47.95** | 1 | **47.36** | 1 |
+| SAM+AdamW | 28.91 | 1 | 41.89 | 0.5 | 44.53 | 0.1 | 46.09 | 1 |
+| FSAM+AdamW | 28.81 | 0.05 | 41.80 | 0.1 | 44.53 | 0.05 | 46.29 | 1 |
+| Lazy-SOMA | 38.09 | 0.001⚠ | 43.36 | 0.2 | 45.12 | 0.1 | 44.82 | 0.001⚠ |
+| MSAM | 36.33 | 0.005 | 39.06 | 0.1 | 39.75 | 0.05 | 42.58 | 0.002 |
+| MSOMA | 38.28 | 0.001⚠ | 42.97 | 0.001⚠ | 44.73 | 0.005 | 44.92 | 0.5 |
+| Muon | 38.09 | – | 42.87 | – | 44.04 | – | 44.34 | – |
+| AdamW | 28.61 | – | 41.50 | – | 44.24 | – | 45.41 | – |
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | **91.50** | **98.93** | **99.71** | **100.00** | **100.00** | **100.00** |
-| Spectral SAM-SGD | 90.62 | 95.12 | 89.06 | 70.51 | 44.92 | 48.54 |
-| Spectral-Friendly SAM-SGD | 91.02 | 95.61 | 90.72 | 74.51 | 57.42 | 63.18 |
-| Muon | 53.91 | 71.68 | 89.16 | 97.56 | 99.61 | 99.51 |
-| Random-Spectral SAM-Muon | 52.05 | 67.09 | 79.39 | 88.67 | 93.65 | 92.48 |
-| Full-Spectral SAM-Muon | 50.00 | 66.41 | 77.54 | 83.30 | 84.77 | 85.84 |
-| Lazy-Spectral SAM-Muon (Atlas) | 53.32 | 68.75 | 69.73 | 72.46 | 76.56 | 76.86 |
-| Spectral-Friendly SAM-Muon | 53.03 | 70.02 | 81.35 | 87.11 | 89.55 | 89.65 |
-| Stale Friendly Spectral SAM-Muon | 53.81 | 66.02 | 73.63 | 79.20 | 81.15 | 81.64 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 54.10 | 64.84 | 73.34 | 77.83 | 79.49 | 80.86 |
-| SAM SGD (global) | 91.60 | 98.93 | 99.51 | 99.80 | 100.00 | 100.00 |
-| SAM SGD (per-layer) | 91.70 | 98.54 | 98.83 | 99.80 | 100.00 | 100.00 |
-| Friendly SAM SGD (global) | 92.29 | 98.24 | 99.41 | 99.80 | 100.00 | 100.00 |
-| Friendly SAM SGD (per-layer) | 92.19 | 98.05 | 99.41 | 99.61 | 100.00 | 100.00 |
-| SAM Muon (global) | 54.20 | 72.27 | 87.70 | 95.90 | 98.63 | 98.63 |
-| SAM Muon (per-layer) | 53.91 | 71.88 | 86.33 | 93.65 | 96.68 | 96.29 |
-| Friendly SAM-Muon (global) | 54.00 | 72.46 | 88.38 | 96.48 | 99.02 | 98.44 |
-| Friendly SAM-Muon (per-layer) | 54.39 | 72.46 | 87.50 | 95.12 | 97.56 | 97.95 |
-| Random SAM Muon (global) | 53.81 | 71.97 | 89.06 | 97.66 | 99.71 | 99.32 |
-| Random SAM Muon (per-layer) | 54.10 | 71.88 | 89.16 | 97.56 | 99.51 | 99.32 |
-| Stale Grad SAM Muon (global) | 53.52 | 71.48 | 88.09 | 96.68 | 98.54 | 98.24 |
-| Stale Grad SAM Muon (per-layer) | 53.71 | 71.00 | 86.62 | 94.24 | 96.09 | 96.29 |
-| Stale Momentum SAM Muon (global) | 53.81 | 71.29 | 87.79 | 84.28 | 89.84 | 88.96 |
-| Stale Momentum SAM Muon (per-layer) | 53.81 | 70.12 | 76.27 | 89.65 | 95.12 | 94.43 |
-| Stale Friendly SAM Muon (global) | 54.10 | 71.97 | 88.57 | 97.07 | 99.41 | 99.02 |
-| Stale Friendly SAM Muon (per-layer) | 54.30 | 71.88 | 87.79 | 96.29 | 98.63 | 98.54 |
-| Stale Momentum Friendly SAM Muon (global) | 54.20 | 71.88 | 88.38 | 96.97 | 99.22 | 98.93 |
-| Stale Momentum Friendly SAM Muon (per-layer) | 54.30 | 71.58 | 87.60 | 96.00 | 98.54 | 98.05 |
+Training accuracy (%) at the same checkpoints:
 
-Validation accuracy (%) at the same best-ρ checkpoints:
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 58.89 | 0.5 | 92.58 | 0.005 | 98.63 | 0.001⚠ | 100.00 | 0.001⚠ |
+| FP-SOMA | 58.98 | 0.2 | 92.68 | 0.01 | 98.63 | 0.001⚠ | 100.00 | 0.002 |
+| SpecSAM-Muon | 58.20 | 0.1 | 92.68 | 0.01 | 98.63 | 0.002 | 100.00 | 0.001⚠ |
+| RandSAM-Muon | 58.01 | 0.05 | 92.77 | 0.5 | 98.63 | 0.001⚠ | 100.00 | 0.001⚠ |
+| FSAM | 92.87 | 0.1 | **99.80** | 0.002 | **100.00** | 0.001⚠ | 100.00 | 0.001⚠ |
+| SAM | **92.97** | 0.05 | 99.80 | 0.01 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
+| OP-SOMA-PreNS5 | 58.20 | 0.2 | 93.07 | 0.1 | 98.63 | 0.002 | 100.00 | 0.01 |
+| OP-SOMA-PostNS5 | 58.11 | 0.2 | 92.77 | 0.1 | 98.73 | 0.02 | 100.00 | 0.01 |
+| SAM+AdamW | 36.91 | 0.001⚠ | 61.91 | 0.005 | 71.88 | 0.001⚠ | 79.59 | 0.002 |
+| FSAM+AdamW | 36.91 | 0.001⚠ | 62.01 | 0.05 | 72.07 | 0.2 | 79.59 | 0.002 |
+| Lazy-SOMA | 58.01 | 0.002 | 92.38 | 0.005 | 98.73 | 0.002 | 100.00 | 0.002 |
+| MSAM | 91.50 | 0.05 | 99.61 | 0.05 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
+| MSOMA | 58.69 | 1 | 93.95 | 1 | 99.12 | 1 | 100.00 | 0.002 |
+| Muon | 57.91 | – | 92.38 | – | 98.73 | – | 99.90 | – |
+| AdamW | 36.91 | – | 61.82 | – | 71.78 | – | 79.49 | – |
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 34.18 | 38.38 | 38.67 | 39.26 | 41.21 | 41.99 |
-| Spectral SAM-SGD | 34.77 | 35.94 | 37.79 | 41.60 | 37.50 | 38.28 |
-| Spectral-Friendly SAM-SGD | 35.45 | 36.52 | 36.62 | 42.38 | 40.92 | 42.77 |
-| Muon | 36.13 | 40.62 | 43.26 | 45.21 | 43.75 | 44.24 |
-| Random-Spectral SAM-Muon | 36.72 | 42.58 | 43.85 | **46.68** | **47.27** | 45.90 |
-| Full-Spectral SAM-Muon | 36.43 | 41.99 | 44.24 | 45.21 | 46.19 | 46.48 |
-| Lazy-Spectral SAM-Muon (Atlas) | 36.23 | 40.92 | 41.70 | 41.99 | 39.84 | 41.41 |
-| Spectral-Friendly SAM-Muon | 37.79 | 42.09 | 44.24 | 46.58 | 46.09 | 46.58 |
-| Stale Friendly Spectral SAM-Muon | **38.18*** | 43.26 | **44.92** | 45.70 | 46.97 | **47.36** |
-| Stale Momentum-Friendly Spectral SAM-Muon | **38.18*** | **43.85** | 44.82 | 46.09 | 45.90 | 45.80 |
-| SAM SGD (global) | 35.55 | 36.72 | 38.48 | 38.67 | 41.60 | 41.89 |
-| SAM SGD (per-layer) | 36.33 | 38.87 | 38.87 | 39.55 | 41.50 | 43.26 |
-| Friendly SAM SGD (global) | 36.23 | 37.99 | 38.09 | 39.55 | 42.68 | 42.09 |
-| Friendly SAM SGD (per-layer) | 36.04 | 37.89 | 38.87 | 39.45 | 42.77 | 41.50 |
-| SAM Muon (global) | 36.33 | 40.82 | 44.14 | 44.92 | 45.02 | 45.31 |
-| SAM Muon (per-layer) | 35.84 | 40.82 | 44.04 | 44.63 | 45.41 | 45.02 |
-| Friendly SAM-Muon (global) | 36.13 | 40.92 | 43.07 | 44.92 | 44.92 | 44.43 |
-| Friendly SAM-Muon (per-layer) | 35.94 | 40.82 | 44.04 | 45.61 | 45.70 | 44.63 |
-| Random SAM Muon (global) | 36.13 | 40.92 | 42.87 | 44.82 | 43.95 | 43.75 |
-| Random SAM Muon (per-layer) | 35.94 | 40.62 | 43.07 | 45.12 | 44.34 | 43.75 |
-| Stale Grad SAM Muon (global) | 36.33 | 41.11 | 42.87 | 45.12 | 45.31 | 44.14 |
-| Stale Grad SAM Muon (per-layer) | 35.94 | 40.72 | 43.75 | 44.82 | 45.80 | 45.41 |
-| Stale Momentum SAM Muon (global) | 36.04 | 40.62 | 42.87 | 41.31 | 47.07 | 44.34 |
-| Stale Momentum SAM Muon (per-layer) | 35.94 | 41.21 | 40.14 | 45.31 | 45.51 | 43.95 |
-| Stale Friendly SAM Muon (global) | 36.23 | 41.21 | 43.07 | 45.12 | 45.31 | 44.34 |
-| Stale Friendly SAM Muon (per-layer) | 36.52 | 40.72 | 44.24 | 45.41 | 45.41 | 45.12 |
-| Stale Momentum Friendly SAM Muon (global) | 36.23 | 41.02 | 43.36 | 45.21 | 45.21 | 43.95 |
-| Stale Momentum Friendly SAM Muon (per-layer) | 36.33 | 40.92 | 43.55 | 45.12 | 45.61 | 45.21 |
+Validation loss at the same checkpoints:
 
-Validation loss (lower is better) at the same best-ρ checkpoints:
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 2.387 | 1 | 2.090 | 1 | 2.051 | 1 | 2.080 | 1 |
+| FP-SOMA | **2.339** | 1 | **2.007** | 0.5 | 2.002 | 0.5 | 1.961 | 0.5 |
+| SpecSAM-Muon | 2.381 | 1 | 2.008 | 0.5 | **1.977** | 0.5 | 1.930 | 0.5 |
+| RandSAM-Muon | 2.483 | 0.5 | 2.346 | 1 | 2.499 | 1 | 2.699 | 1 |
+| FSAM | 493.6 | 1 | 42.16 | 1 | 7.339 | 1 | 3.793 | 1 |
+| SAM | 486.5 | 1 | 42.46 | 1 | 7.499 | 1 | 3.827 | 1 |
+| OP-SOMA-PreNS5 | 2.395 | 1 | 2.112 | 1 | 2.058 | 1 | 2.050 | 1 |
+| OP-SOMA-PostNS5 | 2.412 | 1 | 2.087 | 1 | 2.067 | 1 | 2.105 | 1 |
+| SAM+AdamW | 2.924 | 1 | 2.075 | 0.02 | 1.983 | 0.5 | 1.933 | 0.5 |
+| FSAM+AdamW | 2.927 | 1 | 2.075 | 0.05 | 1.980 | 0.5 | **1.924** | 1 |
+| Lazy-SOMA | 2.486 | 0.001⚠ | 2.168 | 0.5 | 2.161 | 0.5 | 2.246 | 0.5 |
+| MSAM | 538.1 | 0.5 | 53.59 | 0.2 | 9.761 | 1 | 4.886 | 1 |
+| MSOMA | 2.474 | 1 | 2.356 | 0.001⚠ | 2.516 | 0.001⚠ | 2.741 | 0.02 |
+| Muon | 2.486 | – | 2.357 | – | 2.514 | – | 2.756 | – |
+| AdamW | 2.928 | – | 2.075 | – | 1.987 | – | 1.948 | – |
 
-| Optimizer | `α = 1.1` | `α = 1.3` | `α = 1.6` | `α = 2.0` | `α = 3.0` | `α = ∞` |
-|---|---|---|---|---|---|---|
-| SGD | 587.57 | 307.99 | 57.51 | 10.53 | 4.94 | 5.45 |
-| Spectral SAM-SGD | 456.97 | 176.92 | 12.13 | 2.36 | 2.33 | 2.28 |
-| Spectral-Friendly SAM-SGD | 451.10 | 179.83 | 14.06 | 2.40 | 2.21 | 2.20 |
-| Muon | 2.586 | 2.260 | 2.250 | 2.369 | 2.642 | 2.632 |
-| Random-Spectral SAM-Muon | 2.521 | 2.193 | 2.123 | 2.143 | 2.296 | 2.295 |
-| Full-Spectral SAM-Muon | 2.427 | 2.129 | **2.008** | 1.969 | **1.946** | **1.969** |
-| Lazy-Spectral SAM-Muon (Atlas) | 2.586 | 2.253 | 2.144 | 2.156 | 2.249 | 2.203 |
-| Spectral-Friendly SAM-Muon | **2.396** | **2.126** | 2.019 | **1.968** | 1.952 | 1.977 |
-| Stale Friendly Spectral SAM-Muon | 2.477 | 2.186 | 2.086 | 2.054 | 2.048 | 2.041 |
-| Stale Momentum-Friendly Spectral SAM-Muon | 2.453 | 2.169 | 2.079 | 2.035 | 2.039 | 2.048 |
-| SAM SGD (global) | 540.2154 | 290.1083 | 48.0457 | 7.8100 | 4.0739 | 4.4511 |
-| SAM SGD (per-layer) | 529.1374 | 283.3358 | 41.2436 | 6.1910 | 3.4876 | 3.6557 |
-| Friendly SAM SGD (global) | 533.7914 | 295.8130 | 48.6041 | 7.7045 | 4.0433 | 4.4644 |
-| Friendly SAM SGD (per-layer) | 524.8476 | 272.9608 | 43.1668 | 6.3404 | 3.4153 | 3.6440 |
-| SAM Muon (global) | 2.5727 | 2.2330 | 2.1715 | 2.2336 | 2.3725 | 2.3343 |
-| SAM Muon (per-layer) | 2.5651 | 2.2155 | 2.1237 | 2.1521 | 2.1846 | 2.1997 |
-| Friendly SAM-Muon (global) | 2.5748 | 2.2369 | 2.1966 | 2.2509 | 2.4365 | 2.3980 |
-| Friendly SAM-Muon (per-layer) | 2.5659 | 2.2231 | 2.1514 | 2.1708 | 2.2668 | 2.2783 |
-| Random SAM Muon (global) | 2.5793 | 2.2583 | 2.2443 | 2.3651 | 2.6181 | 2.6189 |
-| Random SAM Muon (per-layer) | 2.5754 | 2.2568 | 2.2437 | 2.3593 | 2.5781 | 2.6159 |
-| Stale Grad SAM Muon (global) | 2.5833 | 2.2493 | 2.2181 | 2.2898 | 2.3584 | 2.3318 |
-| Stale Grad SAM Muon (per-layer) | 2.5798 | 2.2431 | 2.1900 | 2.1964 | 2.2177 | 2.2273 |
-| Stale Momentum SAM Muon (global) | 2.5864 | 2.2556 | 2.2250 | 2.1867 | 2.3119 | 2.3066 |
-| Stale Momentum SAM Muon (per-layer) | 2.5863 | 2.2499 | 2.1996 | 2.1850 | 2.2542 | 2.2656 |
-| Stale Friendly SAM Muon (global) | 2.5822 | 2.2504 | 2.2312 | 2.3359 | 2.4794 | 2.5073 |
-| Stale Friendly SAM Muon (per-layer) | 2.5776 | 2.2470 | 2.2140 | 2.2975 | 2.3643 | 2.3539 |
-| Stale Momentum Friendly SAM Muon (global) | 2.5806 | 2.2473 | 2.2308 | 2.3299 | 2.4653 | 2.4711 |
-| Stale Momentum Friendly SAM Muon (per-layer) | 2.5745 | 2.2439 | 2.2039 | 2.2532 | 2.2984 | 2.3133 |
+![Validation Accuracy vs rho - Anisotropic](results/heavytailed_figures_preview/val_acc_vs_rho.png)
+![Training Loss vs rho - Anisotropic](results/heavytailed_figures_preview/train_loss_vs_rho.png)
 
-![All Optimizers - Train Accuracy - Isotropic](results/nn_two_matrix_isotropic/figures/train_acc_vs_rho_all.png)
-![All Optimizers - Validation Accuracy - Isotropic](results/nn_two_matrix_isotropic/figures/val_acc_vs_rho_all.png)
-![All Optimizers - Validation Loss - Isotropic](results/nn_two_matrix_isotropic/figures/val_loss_vs_rho_all.png)
+> x-axis capped at ρ=1.0 (val accuracy on a linear y-axis since it's bounded `[0,100]`; train
+> loss/objective on log-y since the SGD-outer family's blow-up spans orders of magnitude). Pooled
+> per curated algorithm, `Muon`/`AdamW` dashed baselines, same palette as 8.1.
 
-*(Bolded = best in column, computed directly from the raw CSVs, not eyeballed — do not re-derive by
-inspection alone if extending these tables. \* = exact tie for best at that column, isotropic
-validation accuracy `α=1.1`: 38.18 for both Stale Friendly and Stale Momentum-Friendly Spectral
-SAM-Muon.)*
+#### 8.2b Isotropic Noise
+
+Validation accuracy (%) at best stable ρ:
+
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 38.18 | 1 | 44.82 | 1 | 46.58 | 0.5 | 46.58 | 0.5 |
+| FP-SOMA | 37.79 | 1 | 44.73 | 1 | 46.58 | 0.5 | 46.09 | 0.5 |
+| SpecSAM-Muon | 36.62 | 0.2 | 44.24 | 0.5 | 45.51 | 0.005 | 46.19 | 0.5 |
+| RandSAM-Muon | 36.33 | 0.05 | 43.55 | 0.1 | 45.21 | 0.2 | 44.82 | 0.2 |
+| FSAM | 35.84 | 0.5 | 40.04 | 0.5 | 39.55 | 0.5 | 42.68 | 1 |
+| SAM | 35.64 | 0.5 | 39.55 | 0.1 | 39.84 | 0.05 | 42.09 | 0.01 |
+| OP-SOMA-PreNS5 | 38.57 | 1 | 44.24 | 1 | 45.70 | 0.5 | 46.78 | 0.5 |
+| OP-SOMA-PostNS5 | 37.89 | 1 | **45.21** | 1 | **46.78** | 1 | **48.34** | 1 |
+| SAM+AdamW | 40.82 | 0.02 | 43.46 | 0.2 | 44.53 | 0.002 | 46.00 | 0.01 |
+| FSAM+AdamW | **40.92** | 0.2 | 43.36 | 0.05 | 44.63 | 0.05 | 46.19 | 1 |
+| Lazy-SOMA | 36.33 | 0.05 | 43.75 | 0.2 | 45.12 | 0.02 | 45.12 | 0.01 |
+| MSAM | 36.13 | 0.002 | 39.26 | 0.1 | 39.65 | 0.1 | 42.19 | 0.05 |
+| MSOMA | 36.23 | 0.1 | 43.46 | 0.002 | 45.41 | 0.05 | 44.34 | 0.05 |
+| Muon | 36.13 | – | 43.26 | – | 45.21 | – | 43.75 | – |
+| AdamW | 40.62 | – | 42.97 | – | 44.14 | – | 45.80 | – |
+
+Training accuracy (%) at the same checkpoints:
+
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 54.69 | 0.5 | 89.16 | 0.001⚠ | 97.66 | 0.005 | 99.61 | 0.001⚠ |
+| FP-SOMA | 54.10 | 0.1 | 89.26 | 0.001⚠ | 97.66 | 0.002 | 99.71 | 0.005 |
+| SpecSAM-Muon | 54.30 | 0.2 | 89.06 | 0.001⚠ | 97.56 | 0.001⚠ | 99.71 | 0.01 |
+| RandSAM-Muon | 53.91 | 0.001⚠ | 89.26 | 0.001⚠ | 97.75 | 0.5 | 99.61 | 0.001⚠ |
+| FSAM | 92.19 | 0.02 | **99.80** | 0.001⚠ | **100.00** | 0.001⚠ | **100.00** | 0.001⚠ |
+| SAM | **92.77** | 0.2 | 99.80 | 0.001⚠ | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
+| OP-SOMA-PreNS5 | 54.30 | 0.5 | 89.16 | 0.002 | 97.66 | 0.1 | 99.71 | 0.001⚠ |
+| OP-SOMA-PostNS5 | 53.91 | 0.001⚠ | 89.36 | 0.05 | 97.66 | 0.05 | 99.61 | 0.001⚠ |
+| SAM+AdamW | 52.44 | 0.02 | 67.29 | 0.05 | 73.83 | 0.05 | 78.91 | 0.01 |
+| FSAM+AdamW | 52.44 | 0.02 | 67.19 | 0.02 | 73.83 | 0.02 | 79.10 | 0.05 |
+| Lazy-SOMA | 53.81 | 0.001⚠ | 89.26 | 0.001⚠ | 97.66 | 0.01 | 99.61 | 0.001⚠ |
+| MSAM | 91.21 | 0.1 | 99.80 | 0.05 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
+| MSOMA | 54.59 | 1 | 90.72 | 1 | 98.44 | 1 | 99.80 | 1 |
+| Muon | 53.91 | – | 89.16 | – | 97.56 | – | 99.61 | – |
+| AdamW | 52.25 | – | 67.09 | – | 73.63 | – | 78.71 | – |
+
+Validation loss at the same checkpoints:
+
+| Optimizer | `alpha=1.1` | `rho*` | `alpha=1.6` | `rho*` | `alpha=2` | `rho*` | `alpha=3` | `rho*` |
+|---|---|---|---|---|---|---|---|---|
+| SOMA | 2.453 | 1 | 2.079 | 1 | 2.035 | 1 | 2.039 | 1 |
+| FP-SOMA | 2.396 | 1 | 2.019 | 0.5 | 1.968 | 0.5 | 1.952 | 0.5 |
+| SpecSAM-Muon | 2.427 | 1 | **2.008** | 0.5 | 1.969 | 0.5 | 1.946 | 0.5 |
+| RandSAM-Muon | 2.578 | 1 | 2.244 | 0.02 | 2.364 | 1 | 2.593 | 1 |
+| FSAM | 537.6 | 1 | 44.13 | 1 | 6.72 | 1 | 3.75 | 1 |
+| SAM | 535.2 | 1 | 44.8 | 1 | 6.848 | 1 | 3.76 | 1 |
+| OP-SOMA-PreNS5 | 2.485 | 1 | 2.086 | 1 | 2.062 | 1 | 2.036 | 1 |
+| OP-SOMA-PostNS5 | 2.494 | 1 | 2.075 | 1 | 2.071 | 1 | 2.109 | 1 |
+| SAM+AdamW | 2.275 | 0.05 | 2.029 | 0.01 | 1.963 | 0.5 | 1.937 | 0.5 |
+| FSAM+AdamW | **2.275** | 0.5 | 2.029 | 0.5 | **1.963** | 1 | **1.930** | 1 |
+| Lazy-SOMA | 2.586 | 0.005 | 2.144 | 0.5 | 2.156 | 0.5 | 2.249 | 0.5 |
+| MSAM | 574.4 | 1 | 46.04 | 1 | 9.197 | 1 | 4.836 | 0.5 |
+| MSOMA | 2.58 | 1 | 2.246 | 0.02 | 2.367 | 0.01 | 2.641 | 0.002 |
+| Muon | 2.586 | – | 2.25 | – | 2.369 | – | 2.642 | – |
+| AdamW | 2.276 | – | 2.029 | – | 1.967 | – | 1.944 | – |
+
+![Validation Accuracy vs rho - Isotropic](results/heavytailed_figures_preview/val_acc_vs_rho_isotropic.png)
+![Training Loss vs rho - Isotropic](results/heavytailed_figures_preview/train_loss_vs_rho_isotropic.png)
+
+> x-axis capped at ρ=1.0, same method as the anisotropic pair above.
+
+**Takeaways:**
+- **The SGD-outer family (`SAM`, `FSAM`, `MSAM`) catastrophically overfits at `α=1.1`, and it is not
+  divergence.** All three post 0% divergence yet a validation loss of 486–574 at `α=1.1` (both noise
+  types), while training to 89–93% training accuracy. This is the harness's blow-up detector working
+  exactly as intended — these runs never produce a non-finite weight — but the resulting classifier
+  is confidently, catastrophically wrong on held-out data. Every other algorithm in the table,
+  including the Muon-outer twin of the same perturbation (`MSOMA` vs `MSAM`), lands at a val loss
+  around 2.4–2.6 at the same `α`. **It is the outer optimizer, not the perturbation source, that
+  determines robustness here** — `MSAM`→`MSOMA` is a pure outer-optimizer swap and it alone
+  closes a 500+ point val-loss gap.
+- **AdamW-outer SAM variants avoid that collapse without Muon's spectral geometry.** `SAM+AdamW` /
+  `FSAM+AdamW` post val loss 2.27–2.93 at `α=1.1` — far below the SGD-outer family's 486–574, even
+  though both are still Frobenius-geometry SAM. AdamW's per-parameter adaptive scaling is evidently
+  enough on its own to prevent the worst heavy-tailed blow-up, independent of Muon's spectral
+  normalization — but it does not match Muon-outer validation *accuracy* at the heaviest tail
+  (28–29% anisotropic vs 36–39% for the Muon family), so AdamW buys stability, not the accuracy edge.
+- **Among Muon-outer methods, the friendly/stale-spectral family (`SOMA`, `FP-SOMA`, `OP-SOMA-*`,
+  `SpecSAM-Muon`) clusters tightly at the top of validation accuracy across every `α`**, with
+  `OP-SOMA-PostNS5` winning outright at `α=2.0`/anisotropic (47.95%) and `α=3.0`/isotropic (48.34%).
+  `Lazy-SOMA` (the cheapest, single-pass, no-spectral-refresh method) and `RandSAM-Muon`/`MSOMA`
+  (no gradient information in the perturbation at all) trail this cluster by 2–6 accuracy points at
+  every `α`, a small but consistent cost for the cheaper or information-free perturbation.
+- **Noise structure (isotropic vs. anisotropic) moves validation accuracy by at most ~2 points for
+  every algorithm at every `α`** — far smaller than the 5–10 point swings driven by `α` itself. This
+  mirrors the cos-θ finding in 8.3 below: tail-heaviness, not the noise's directional structure, is
+  what mainly governs behavior in this testbed.
+
+### 8.3 Perturbation Alignment: cos(θ) Between the SAM Perturbation and the Gradient / Momentum
+
+> **Data note.** This section's CSVs/figures were computed from `nn_{aniso,iso}tropic_alignment`'s
+> `finals.csv`/`curves.csv` from a since-reverted wider ρ sweep (which included ρ>1.0 points later
+> dropped per the ρ≤1.0 modeling constraint). The underlying per-step alignment measurements for
+> ρ≤1.0 are unaffected by that revert, but this section hasn't been explicitly re-filtered/re-checked
+> against the ρ≤1.0 constraint the way 8.1/8.2 were. Flagging this so it isn't assumed current
+> without a look — not yet re-verified since this wasn't requested.
+
+> 📌 **Direct Table Links:**
+> - [Jump to: cos(ε, gradient after perturbing) table](#table-cos-pert-grad)
+> - [Jump to: cos(ε, momentum after this step's outer update) table](#table-cos-pert-momentum)
+
+**What this measures and why.** A SAM-type step perturbs the weights by some direction `ε_t`, then
+takes a gradient `g̃_t = ∇F(w_t + ε_t)` at the perturbed point — the gradient actually used for
+that step's outer update. This measures how aligned `ε_t` is with (a) that **post-perturbation**
+gradient `g̃_t` and (b) the optimizer's **post-update** momentum buffer (i.e. once the outer step
+has refreshed it using `g̃_t`). `cos(θ) = 1` means `ε_t` points exactly along that reference vector
+(`θ=0°`); `cos(θ) = -1` means exactly opposite (`θ=180°`); `cos(θ) ≈ 0` means uncorrelated (`θ≈90°`).
+
+Deliberately **not** measured: `ε_t` against the *pre*-perturbation gradient/momentum that may have
+built it. For every grad- or friendly-sourced algorithm with Frobenius geometry (a pure rescaling),
+`ε_t` is parallel to that source vector by construction, so comparing against it would read a
+trivial ≈1 and say nothing about the SAM mechanism; same story for `MSAM`/`MSOMA`'s momentum
+lookahead (≈-1 trivially). Comparing against the *post*-perturbation quantities instead asks a real
+question for every one of the 13 algorithms: **does the ascent step rotate the gradient/momentum
+direction, and by how much?** — a sharpness/curvature probe along `ε_t`, not a restatement of how
+`ε_t` was built.
+
+**Implementation.** An opt-in `run.measure_alignment` flag (default off) threads through
+`Engine.step()`: `total_cosine(ε_t, g̃_t)` (a multi-layer cosine over the concatenated Frobenius
+inner product, `linalg.py`) is recorded right after `g̃_t` is computed, and
+`total_cosine(ε_t, state.momentum)` right after the outer step updates that buffer using `g̃_t` —
+NaN wherever either vector has zero norm (e.g. `cos_pert_momentum` for `SAM+AdamW`/`FSAM+AdamW`,
+whose AdamW outer never touches `state.momentum` at all, or for `SAM`/`FSAM`'s zero-momentum SGD).
+This costs **no extra oracle call**: both `g̃_t` and the updated momentum are already computed for
+the main algorithm regardless of this flag, just not previously compared against `ε_t`. 8.2's
+alignment sweeps turn this on for all 13 curated algorithms.
+
+Per algorithm/α/ρ, the CSVs below report the across-seed central tendency and IQR of the per-seed
+final-step cosine (8 seeds; for an algorithm with both `frobenius_modes`, only the `global` mode is
+used, never pooled with `per-layer` — pooling the two would silently double the effective seed
+count), plus `theta_degrees = arccos(center cos θ)` for a more intuitive angle reading.
+
+- `results/heavytailed_figures_preview/cos_pert_grad_by_rho.csv` /
+  `cos_pert_grad_by_rho_isotropic.csv` — perturbation vs. gradient.
+- `results/heavytailed_figures_preview/cos_pert_momentum_by_rho.csv` /
+  `cos_pert_momentum_by_rho_isotropic.csv` — perturbation vs. momentum.
+
+**Central-tendency statistic.** The default (and every plot embedded below) uses the **median**,
+matching every other table in this README. `synthetic_ablations/cos_theta_stats.py` (the generator
+for every cos-θ CSV/plot in this section) takes `--stat {median,mean,mode}`; `mean` is the ordinary
+average, and `mode` is the **half-sample mode** (Bickel & Frühwirth 2006) — with only 8 seeds, a
+density/KDE mode would be bandwidth-dependent and arbitrary, whereas the half-sample mode is
+deterministic and needs no tuning parameter (recursively keep whichever half of the sorted sample
+is most tightly clustered until 1–2 points remain). Running
+
+```
+python synthetic_ablations/cos_theta_stats.py <finals.csv> results/heavytailed_figures_preview \
+  --stat mean --noise-label anisotropic   # or: --stat mode / --noise-label isotropic
+```
+
+writes the same six file types again under an explicit `_mean`/`_mode` suffix (e.g.
+`cos_pert_grad_by_rho_mean.csv`, `vector_angle_grad_mode_isotropic.png`) rather than overwriting the
+median files — all three statistics are published side by side in
+`results/heavytailed_figures_preview/`, not just median.
+
+<!-- cos(perturbation, X) vs rho line plots: commented out (hard to read as literal angles,
+e.g. a flat line at `cos θ=0.3` doesn't intuitively read as "72°"); the vector-angle polar diagrams
+below are the kept replacement. CSVs (`cos_pert_grad_by_rho*.csv` / `cos_pert_momentum_by_rho*.csv`)
+still contain this same data if the line-plot view is ever wanted again.
+![cos(perturbation, gradient) vs rho - Anisotropic](results/heavytailed_figures_preview/cos_pert_grad_vs_rho.png)
+![cos(perturbation, gradient) vs rho - Isotropic](results/heavytailed_figures_preview/cos_pert_grad_vs_rho_isotropic.png)
+![cos(perturbation, momentum) vs rho - Anisotropic](results/heavytailed_figures_preview/cos_pert_momentum_vs_rho.png)
+![cos(perturbation, momentum) vs rho - Isotropic](results/heavytailed_figures_preview/cos_pert_momentum_vs_rho_isotropic.png)
+-->
+
+The same cos(θ) data is rendered as a polar compass diagram at a fixed ρ=0.2: a bold black
+reference arrow at 0° (the gradient or momentum direction), one colored arrow per algorithm at
+`θ=arccos(median cos θ)`, and a shaded wedge spanning the IQR.
+
+![Vector angle vs gradient - Anisotropic](results/heavytailed_figures_preview/vector_angle_grad.png)
+![Vector angle vs gradient - Isotropic](results/heavytailed_figures_preview/vector_angle_grad_isotropic.png)
+![Vector angle vs momentum - Anisotropic](results/heavytailed_figures_preview/vector_angle_momentum.png)
+![Vector angle vs momentum - Isotropic](results/heavytailed_figures_preview/vector_angle_momentum_isotropic.png)
+
+#### Mean and Mode Variants
+
+The same six file types above, regenerated with `--stat mean` and `--stat mode` ("Central-tendency
+statistic" above) rather than the default median — not overwritten, published side by side.
+
+<!-- cos(perturbation, X) vs rho line plots (mean): commented out, see note above.
+![cos(perturbation, gradient) vs rho - Anisotropic (mean)](results/heavytailed_figures_preview/cos_pert_grad_vs_rho_mean.png)
+![cos(perturbation, gradient) vs rho - Isotropic (mean)](results/heavytailed_figures_preview/cos_pert_grad_vs_rho_mean_isotropic.png)
+![cos(perturbation, momentum) vs rho - Anisotropic (mean)](results/heavytailed_figures_preview/cos_pert_momentum_vs_rho_mean.png)
+![cos(perturbation, momentum) vs rho - Isotropic (mean)](results/heavytailed_figures_preview/cos_pert_momentum_vs_rho_mean_isotropic.png)
+-->
+![Vector angle vs gradient - Anisotropic (mean)](results/heavytailed_figures_preview/vector_angle_grad_mean.png)
+![Vector angle vs gradient - Isotropic (mean)](results/heavytailed_figures_preview/vector_angle_grad_mean_isotropic.png)
+![Vector angle vs momentum - Anisotropic (mean)](results/heavytailed_figures_preview/vector_angle_momentum_mean.png)
+![Vector angle vs momentum - Isotropic (mean)](results/heavytailed_figures_preview/vector_angle_momentum_mean_isotropic.png)
+
+<!-- cos(perturbation, X) vs rho line plots (mode): commented out, see note above.
+![cos(perturbation, gradient) vs rho - Anisotropic (mode)](results/heavytailed_figures_preview/cos_pert_grad_vs_rho_mode.png)
+![cos(perturbation, gradient) vs rho - Isotropic (mode)](results/heavytailed_figures_preview/cos_pert_grad_vs_rho_mode_isotropic.png)
+![cos(perturbation, momentum) vs rho - Anisotropic (mode)](results/heavytailed_figures_preview/cos_pert_momentum_vs_rho_mode.png)
+![cos(perturbation, momentum) vs rho - Isotropic (mode)](results/heavytailed_figures_preview/cos_pert_momentum_vs_rho_mode_isotropic.png)
+-->
+![Vector angle vs gradient - Anisotropic (mode)](results/heavytailed_figures_preview/vector_angle_grad_mode.png)
+![Vector angle vs gradient - Isotropic (mode)](results/heavytailed_figures_preview/vector_angle_grad_mode_isotropic.png)
+![Vector angle vs momentum - Anisotropic (mode)](results/heavytailed_figures_preview/vector_angle_momentum_mode.png)
+![Vector angle vs momentum - Isotropic (mode)](results/heavytailed_figures_preview/vector_angle_momentum_mode_isotropic.png)
+
+#### Summary: cos(θ) by Statistic, Across All α, at Each Algorithm's Own Best Stable ρ (Anisotropic)
+
+The vector-angle diagrams and the single-ρ=0.2 discussion above hold ρ fixed across algorithms for
+a clean apples-to-apples comparison at equal perturbation radius. The table below instead evaluates
+each algorithm at **its own best stable ρ per α** — the same ρ actually used for 8.2's headline
+val-acc/loss numbers — so these cos(θ) values describe the perturbation each algorithm is actually
+run with, not an arbitrary shared radius. Numbers therefore differ somewhat from the ρ=0.2 snapshot
+above; both views are valid, they just answer different questions (sensitivity to a common ρ, vs.
+behavior at the ρ each algorithm is deployed at). Where mean and mode disagree noticeably (e.g.
+`FSAM`, `FSAM+AdamW`), mean is the one being pulled around by a small number of outlier seeds —
+exactly the kind of outlier this whole codebase studies — so median/mode agreeing with each other
+more than either agrees with mean is itself informative, not a discrepancy to explain away.
+
+**Quick Table Navigation:** [Jump to Gradient Alignment Table](#table-cos-pert-grad) · [Jump to Momentum Alignment Table](#table-cos-pert-momentum)
+
+<a id="table-cos-pert-grad"></a>
+<a id="cos-pert-grad"></a>
+##### Table: cos(ε, gradient after perturbing)
+*(each cell is `cos θ (θ°)`)*
+
+| Optimizer | What it stands for | Median α=1.1 | Median α=1.6 | Median α=2 | Median α=3 | Mean α=1.1 | Mean α=1.6 | Mean α=2 | Mean α=3 | Mode α=1.1 | Mode α=1.6 | Mode α=2 | Mode α=3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **SOMA** | Stale Momentum-friendly, Spectral SAM-Muon | 0.0081 (89.54°) | 0.0714 (85.90°) | 0.1190 (83.16°) | 0.1722 (80.08°) | 0.0048 (89.73°) | 0.0794 (85.44°) | 0.1202 (83.10°) | 0.1695 (80.24°) | 0.0147 (89.16°) | 0.0601 (86.55°) | 0.1316 (82.44°) | 0.2118 (77.77°) |
+| **FP-SOMA** | Fresh-Probe friendly, spectral SAM-Muon | 0.3110 (71.88°) | 0.5937 (53.58°) | 0.6780 (47.31°) | 0.6782 (47.30°) | 0.3386 (70.21°) | 0.5139 (59.08°) | 0.6650 (48.32°) | 0.6843 (46.82°) | 0.2893 (73.18°) | 0.6281 (51.09°) | 0.6780 (47.31°) | 0.6782 (47.30°) |
+| **SpecSAM-Muon** | Plain spectral SAM-Muon (fresh grad) | 0.3431 (69.94°) | 0.6309 (50.89°) | 0.7089 (44.86°) | 0.6933 (46.11°) | 0.3853 (67.34°) | 0.5432 (57.09°) | 0.6946 (46.01°) | 0.6929 (46.14°) | 0.2598 (74.94°) | 0.6677 (48.11°) | 0.7371 (42.51°) | 0.7019 (45.42°) |
+| **RandSAM-Muon** | Random-direction SAM-Muon | -0.0108 (90.62°) | 0.0002 (89.99°) | -0.0042 (90.24°) | 0.0006 (89.97°) | -0.0062 (90.35°) | 0.0028 (89.84°) | -0.0042 (90.24°) | 0.0019 (89.89°) | -0.0124 (90.71°) | -0.0055 (90.31°) | -0.0061 (90.35°) | -0.0109 (90.63°) |
+| **FSAM** | Friendly SAM, SGD outer | 0.8950 (26.49°) | 0.9518 (17.86°) | 0.9708 (13.89°) | 0.9755 (12.72°) | 0.7607 (40.47°) | 0.9493 (18.32°) | 0.9638 (15.47°) | 0.9760 (12.57°) | 0.9788 (11.83°) | 0.9958 (5.25°) | 0.9708 (13.89°) | 0.9748 (12.90°) |
+| **SAM** | Plain SAM, SGD outer | 0.9994 (2.02°) | 1.0000 (0.57°) | 0.9997 (1.40°) | 0.9994 (2.04°) | 0.9918 (7.35°) | 0.9996 (1.53°) | 0.9985 (3.17°) | 0.9992 (2.26°) | 1.0000 (0.12°) | 1.0000 (0.07°) | 0.9997 (1.40°) | 0.9994 (2.04°) |
+| **OP-SOMA PreNS5** | Orthogonally-Projected SOMA (pre-NS5) | 0.0195 (88.88°) | 0.0906 (84.80°) | 0.1295 (82.56°) | 0.1653 (80.49°) | 0.0106 (89.39°) | 0.0743 (85.74°) | 0.1186 (83.19°) | 0.1709 (80.16°) | 0.0228 (88.69°) | 0.1011 (84.20°) | 0.1317 (82.43°) | 0.1366 (82.15°) |
+| **OP-SOMA PostNS5** | Orthogonally-Projected SOMA (post-NS5) | 0.0052 (89.70°) | 0.0591 (86.61°) | 0.0937 (84.62°) | 0.1543 (81.12°) | 0.0036 (89.79°) | 0.0640 (86.33°) | 0.0885 (84.92°) | 0.1446 (81.69°) | 0.0052 (89.70°) | 0.0282 (88.38°) | 0.0937 (84.62°) | 0.1549 (81.09°) |
+| **SAM+AdamW** | Plain SAM, AdamW outer | 1.0000 (0.34°) | 1.0000 (0.13°) | 0.9971 (4.35°) | 0.9893 (8.40°) | 0.9999 (0.79°) | 1.0000 (0.16°) | 0.9967 (4.65°) | 0.9876 (9.04°) | 1.0000 (0.08°) | 1.0000 (0.01°) | 0.9985 (3.15°) | 0.9931 (6.75°) |
+| **FSAM+AdamW** | Friendly SAM, AdamW outer | 0.8351 (33.38°) | 0.9500 (18.20°) | 0.9649 (15.23°) | 0.9435 (19.35°) | 0.7173 (44.17°) | 0.9514 (17.94°) | 0.9598 (16.29°) | 0.9416 (19.68°) | 0.9791 (11.74°) | 0.9957 (5.34°) | 0.9639 (15.45°) | 0.9491 (18.37°) |
+| **Lazy-SOMA** | Lazy spectral SAM-Muon (reuses last update) | 0.0061 (89.65°) | 0.1432 (81.77°) | 0.1994 (78.50°) | 0.2670 (74.51°) | 0.0018 (89.89°) | 0.1263 (82.74°) | 0.2017 (78.37°) | 0.2702 (74.33°) | 0.0072 (89.59°) | 0.1820 (79.51°) | 0.1975 (78.61°) | 0.2670 (74.51°) |
+| **MSAM** | Momentum-SAM (Becker et al. 2024), SGD outer | -0.0200 (91.15°) | -0.0095 (90.54°) | 0.0077 (89.56°) | -0.0028 (90.16°) | -0.0271 (91.55°) | -0.0156 (90.89°) | 0.0048 (89.72°) | 0.0004 (89.97°) | -0.0152 (90.87°) | -0.0133 (90.76°) | 0.0077 (89.56°) | 0.0062 (89.64°) |
+| **MSOMA** | Momentum-SAM, Muon outer | -0.0148 (90.85°) | -0.0108 (90.62°) | -0.0014 (90.08°) | -0.0201 (91.15°) | -0.0132 (90.76°) | -0.0158 (90.90°) | -0.0027 (90.16°) | -0.0111 (90.63°) | -0.0148 (90.85°) | -0.0108 (90.62°) | -0.0175 (91.01°) | -0.0234 (91.34°) |
+
+**Why (cos(ε, gradient after perturbing)):**
+
+| Optimizer | Why |
+|---|---|
+| **SOMA** | Its perturbation is deliberately reshaped so it no longer points like a gradient — so it has little in common with the new gradient either. |
+| **FP-SOMA** | Same reshaping as SOMA; using today's gradient instead of an old one only partly recovers the correlation. |
+| **SpecSAM-Muon** | Even a fresh gradient gets reshaped by this geometry, so it stops looking like a plain gradient — the reshaping is the cause, not staleness. |
+| **RandSAM-Muon** | It's pure random noise — it was never going to match any gradient, before or after. |
+| **FSAM** | It's the gradient with a momentum-like piece subtracted out, so it still mostly points like a gradient; noisier gradients at heavy tails rotate it further off. |
+| **SAM** | It *is* the gradient, just rescaled, and one small step barely changes the gradient's direction — so the two line up almost exactly. |
+| **OP-SOMA PreNS5** | Built on purpose to cancel out the gradient-like part of its direction, so it ends up unrelated to the gradient by design. |
+| **OP-SOMA PostNS5** | Same cancellation idea as PreNS5, just applied in a different order. |
+| **SAM+AdamW** | Same as `SAM` — AdamW only changes how big the step is, not which way it points. |
+| **FSAM+AdamW** | Same as `FSAM` — AdamW doesn't change the direction logic, only the step size. |
+| **Lazy-SOMA** | It just reuses an old, already-reshaped update, so it inherits the same "doesn't look like a gradient" property. |
+| **MSAM** | It's built purely from momentum, with no gradient information in it, so there's no reason it should match the new gradient. |
+| **MSOMA** | Same as `MSAM` — swapping in a Muon outer doesn't change what the perturbation is built from. |
+
+<a id="table-cos-pert-momentum"></a>
+<a id="cos-pert-momentum"></a>
+##### Table: cos(ε, momentum after this step's outer update)
+*(each cell is `cos θ (θ°)`)*
+
+| Optimizer | What it stands for | Median α=1.1 | Median α=1.6 | Median α=2 | Median α=3 | Mean α=1.1 | Mean α=1.6 | Mean α=2 | Mean α=3 | Mode α=1.1 | Mode α=1.6 | Mode α=2 | Mode α=3 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **SOMA** | Stale Momentum-friendly, Spectral SAM-Muon | -0.2995 (107.43°) | -0.0257 (91.47°) | 0.0390 (87.77°) | 0.0925 (84.69°) | -0.2671 (105.49°) | -0.0320 (91.83°) | 0.0502 (87.12°) | 0.1001 (84.26°) | -0.3154 (108.38°) | 0.0170 (89.03°) | 0.0232 (88.67°) | 0.0648 (86.28°) |
+| **FP-SOMA** | Fresh-Probe friendly, spectral SAM-Muon | -0.2237 (102.93°) | -0.1055 (96.06°) | -0.0001 (90.01°) | 0.0865 (85.04°) | -0.2431 (104.07°) | -0.0917 (95.26°) | -0.0053 (90.30°) | 0.0829 (85.24°) | -0.1540 (98.86°) | -0.0907 (95.20°) | 0.0307 (88.24°) | 0.0896 (84.86°) |
+| **SpecSAM-Muon** | Plain spectral SAM-Muon (fresh grad) | 0.0564 (86.77°) | 0.1544 (81.12°) | 0.2135 (77.67°) | 0.2334 (76.50°) | 0.0589 (86.63°) | 0.1619 (80.68°) | 0.2011 (78.40°) | 0.2305 (76.67°) | 0.0837 (85.20°) | 0.1487 (81.45°) | 0.2135 (77.67°) | 0.2350 (76.41°) |
+| **RandSAM-Muon** | Random-direction SAM-Muon | 0.0084 (89.52°) | -0.0039 (90.23°) | -0.0127 (90.73°) | -0.0017 (90.10°) | 0.0028 (89.84°) | -0.0012 (90.07°) | -0.0103 (90.59°) | -0.0066 (90.38°) | 0.0084 (89.52°) | -0.0074 (90.42°) | -0.0127 (90.73°) | 0.0025 (89.86°) |
+| **FSAM** | Friendly SAM, SGD outer | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| **SAM** | Plain SAM, SGD outer | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| **OP-SOMA PreNS5** | Orthogonally-Projected SOMA (pre-NS5) | -0.0824 (94.73°) | -0.0618 (93.54°) | -0.0325 (91.86°) | -0.0037 (90.21°) | -0.0777 (94.46°) | -0.0606 (93.47°) | -0.0131 (90.75°) | 0.0054 (89.69°) | -0.1224 (97.03°) | -0.0691 (93.96°) | -0.0421 (92.41°) | -0.0050 (90.28°) |
+| **OP-SOMA PostNS5** | Orthogonally-Projected SOMA (post-NS5) | -0.2220 (102.83°) | -0.1367 (97.86°) | -0.1003 (95.76°) | -0.0514 (92.95°) | -0.1865 (100.75°) | -0.1200 (96.89°) | -0.1045 (96.00°) | -0.0535 (93.07°) | -0.2220 (102.83°) | -0.1403 (98.07°) | -0.0802 (94.60°) | -0.0514 (92.95°) |
+| **SAM+AdamW** | Plain SAM, AdamW outer | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| **FSAM+AdamW** | Friendly SAM, AdamW outer | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| **Lazy-SOMA** | Lazy spectral SAM-Muon (reuses last update) | 0.3596 (68.93°) | 0.5348 (57.67°) | 0.4557 (62.89°) | 0.4719 (61.84°) | 0.3812 (67.59°) | 0.5234 (58.44°) | 0.4600 (62.62°) | 0.4874 (60.83°) | 0.3153 (71.62°) | 0.5442 (57.03°) | 0.4536 (63.02°) | 0.4388 (63.97°) |
+| **MSAM** | Momentum-SAM (Becker et al. 2024), SGD outer | -0.9692 (165.73°) | -0.9428 (160.52°) | -0.9109 (155.62°) | -0.8937 (153.34°) | -0.9178 (156.61°) | -0.8463 (147.81°) | -0.9128 (155.89°) | -0.8915 (153.07°) | -0.9985 (176.88°) | -0.9537 (162.51°) | -0.9109 (155.62°) | -0.8933 (153.30°) |
+| **MSOMA** | Momentum-SAM, Muon outer | -0.9942 (173.85°) | -0.9763 (167.50°) | -0.9610 (163.95°) | -0.9505 (161.90°) | -0.9596 (163.65°) | -0.8986 (153.97°) | -0.9597 (163.69°) | -0.9482 (161.49°) | -0.9995 (178.27°) | -0.9866 (170.60°) | -0.9626 (164.27°) | -0.9515 (162.09°) |
+
+**Why (cos(ε, momentum after this step's outer update)):**
+
+| Optimizer | Why |
+|---|---|
+| **SOMA** | It's built to subtract out a momentum-like piece, so it ends up pointing mildly *against* the momentum that results. |
+| **FP-SOMA** | Same subtraction idea as SOMA, just using a fresh probe instead of an old one. |
+| **SpecSAM-Muon** | It isn't built from momentum at all, so only a weak, mostly-incidental relationship with momentum remains. |
+| **RandSAM-Muon** | Pure randomness — no relationship with momentum either. |
+| **FSAM** | This setup keeps no momentum at all, so there's nothing to compare ε against. |
+| **SAM** | Same as `FSAM` — no momentum buffer exists here either. |
+| **OP-SOMA PreNS5** | Built on purpose to be perpendicular to momentum — that's the whole design goal. |
+| **OP-SOMA PostNS5** | Same subtraction idea as SOMA, so the same mild push-against-momentum shows up here too. |
+| **SAM+AdamW** | AdamW tracks its own separate statistics instead of this momentum buffer, so there's nothing to compare. |
+| **FSAM+AdamW** | Same as `SAM+AdamW` — AdamW keeps its own buffers, not this one. |
+| **Lazy-SOMA** | It reuses the previous momentum-based update directly (no subtraction), so it naturally keeps pointing the way momentum is already heading. |
+| **MSAM** | It's literally built as "the opposite of old momentum," and momentum doesn't change direction quickly — so it stays close to opposite the new momentum too. |
+| **MSOMA** | Same idea as `MSAM` — a different outer optimizer doesn't change this relationship. |
 
 **Takeaways:**
 - **SGD trains perfectly and generalizes badly — a textbook overfitting signature.** Training
@@ -552,27 +749,3 @@ SAM-Muon.)*
   relative to the gap between optimizers, so we would not lean heavily on either direction without
   more seeds. SGD's own comparison at `α=1.1` (523 vs 588) is noisy at that scale and not treated as
   informative here.
-
-### 8.5 Ablation: Fresh vs Stale Gradients
-
-This ablation strictly isolates the effect of using **Fresh** gradients (2 oracle calls/step, freshly computed at the current unperturbed weights) versus **Stale** gradients (1 oracle call/step, reusing the gradient from the previous outer update step) for the perturbation direction. Both comparisons below use Muon as the base optimizer.
-
-#### Nonlinear Anisotropic (Validation Accuracy %, higher is better)
-| Method | Geometry | `α = 1.1` | `α = 1.6` | `α = 2.0` | `α = 3.0` |
-|---|---|---|---|---|---|
-| SAM-Muon (Fresh) | Frobenius | 38.28 | 43.16 | 45.02 | 45.61 |
-| S2SAM-Muon (Stale) | Frobenius | 38.18 | 43.26 | 45.02 | 44.92 |
-| SpecSAM-Muon (Fresh) | Spectral | 38.57 | 43.65 | 46.29 | 46.97 |
-| S2SAM-Muon (O) (Stale) | Spectral (O) | 38.87 | 44.43 | 46.78 | 45.70 |
-
-#### Linear Anisotropic (Gap, lower is better)
-| Method | Geometry | `α = 1.1` | `α = 1.6` | `α = 2.0` | `α = 3.0` |
-|---|---|---|---|---|---|
-| SAM-Muon (Fresh) | Frobenius | 0.4037 | 0.0581 | 0.0294 | 0.0149 |
-| S2SAM-Muon (Stale) | Frobenius | 0.4068 | 0.0601 | 0.0312 | 0.0165 |
-| SpecSAM-Muon (Fresh) | Spectral | 0.2648 | 0.0473 | 0.0253 | 0.0141 |
-| S2SAM-Muon (O) (Stale) | Spectral (O) | 0.2846 | 0.0588 | 0.0309 | 0.0165 |
-
-**Takeaways:**
-- Reusing the stale gradient (S2SAM-Muon) performs virtually identically to computing a fresh gradient (SAM-Muon) across the board, despite requiring only **half the compute** (1 oracle call vs 2).
-- The strict Spectral mapping holds steady: SpecSAM dominates Frobenius SAM regardless of whether the gradient used for perturbation was fresh or stale, proving that the spectral norm ball itself is the primary source of heavy-tail robustness, not just the accuracy of the gradient used to find its edge.

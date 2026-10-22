@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 import torch
 
-from .linalg import bview, frob, frobenius_reject, orthogonalize, newton_schulz5, spectral_norm, total_frob
+from .linalg import bview, frob, frobenius_reject, orthogonalize, newton_schulz5, spectral_norm, total_cosine, total_frob
 
 
 @dataclass(frozen=True)
@@ -103,6 +103,18 @@ SPECS = [
     # rescales to the operator-norm ball -- geometry "op_soma_post".
     Spec("op-soma-postns5", "OP-SOMA-PostNS5", "muon", "stale_momentum_friendly", "op_soma_post",
          origin="added"),
+    # ---- Momentum-SAM (Becker et al. 2024, arXiv:2401.12033): SGD-momentum outer step whose
+    # own momentum buffer v_t IS the (normalized) perturbation direction -- one oracle call per
+    # step, same mu shared by the perturbation and the outer update. Requires optim.sgd_momentum
+    # set to mu > 0 in the run's config (left at the shared default of 0.0 otherwise, which would
+    # silently degenerate this into plain SAM+SGD). Uses "momentum_lookahead" (w~ = w - rho*v/||v||,
+    # per the paper), NOT "stale_momentum" (w~ = w + rho*v/||v||, a different, ascent-style
+    # algorithm used elsewhere in this file) -- see that source's docstring note.
+    Spec("msam", "Momentum-SAM (MSAM)", "sgd", "momentum_lookahead", "frobenius", origin="added"),
+    # Same perturbation (own momentum buffer, lookahead sign) but with Muon as the outer step
+    # instead of plain SGD -- "MSOMA". state.momentum is the one buffer every outer updates the
+    # same way (v = beta*v + g), so this is a pure outer-optimizer swap, no new source needed.
+    Spec("msoma", "MSOMA (Momentum-SAM + Muon)", "muon", "momentum_lookahead", "frobenius", origin="added"),
 ]
 SPEC_BY_NAME = {spec.name: spec for spec in SPECS}
 BASE_OUTERS = ("sgd", "adam", "muon", "nsgdm", "clip_sgd")
@@ -141,6 +153,8 @@ class OptimizerState:
         self.friendly = [z.clone() for z in zeros]
         self.last_update = None
         self.last_outer = None
+        self.cos_pert_grad = None
+        self.cos_pert_momentum = None
         self.t = 0
 
     def reset_seeds(self, mask):
@@ -228,6 +242,14 @@ class Engine:
             if t > 0:
                 return [v.clone() for v in state.momentum], 0
             return clean(), 1
+        if source == "momentum_lookahead":
+            # Momentum-SAM (Becker et al. 2024): perturbs by SUBTRACTING the momentum
+            # direction (w~ = w - rho*v/||v||, a descent-direction lookahead/extrapolation),
+            # the opposite sign from "stale_momentum" above (which ADDS it, an ascent-style
+            # direction used by other, separately-tested algorithms). Do not merge these.
+            if t > 0:
+                return [-v for v in state.momentum], 0
+            return [-g for g in clean()], 1
         if source in ("stale_friendly", "stale_momentum_friendly"):
             if state.last_outer is None:
                 g = clean()
@@ -300,9 +322,11 @@ class Engine:
             w.mul_(1.0 - lr * self.weight_decay)
 
     # ------------------------------------------------------------------ one step
-    def step(self, Ws, state, oracle, sample, lr):
+    def step(self, Ws, state, oracle, sample, lr, measure_alignment=False):
         """Advance Ws in place. Returns (perturbation, updates, oracle_calls)."""
         clean = lambda: oracle.gradients(Ws, sample)
+        state.cos_pert_grad = None
+        state.cos_pert_momentum = None
         if not self.spec.is_sam:
             grads, calls, eps = clean(), 1, None
         else:
@@ -310,7 +334,27 @@ class Engine:
             eps = self._geometry(directions, state)
             grads = oracle.gradients([w + e for w, e in zip(Ws, eps)], sample)
             calls += 1
+            if measure_alignment:
+                # cos(perturbation, gradient computed AFTER perturbing) -- `grads` is the
+                # gradient actually used for this step's outer update, not the one that built
+                # eps. The latter is (near-)parallel to eps by construction for every grad- or
+                # friendly-sourced algorithm (frobenius geometry is a pure rescaling), making
+                # that comparison trivially ~1 and uninformative about the SAM mechanism itself.
+                # Comparing against the post-perturbation gradient instead measures how much the
+                # ascent step rotates the gradient direction (a sharpness/curvature probe along
+                # eps) and is well-defined and non-trivial for every source. No extra oracle
+                # call: `grads` is already computed for the main algorithm regardless of this flag.
+                state.cos_pert_grad = total_cosine(eps, grads)
         updates = self._outer(Ws, grads, state, lr)
+        if self.spec.is_sam and measure_alignment:
+            # cos(perturbation, momentum AFTER this step's outer update), i.e. once
+            # state.momentum has been refreshed using `grads` above -- mirrors cos_pert_grad's
+            # before/after correction (compares eps against the momentum state this step
+            # actually produces, not the stale pre-step buffer eps may itself have been built
+            # from, which is trivially ~-1 for MSAM/MSOMA otherwise). NaN wherever this outer
+            # never touches state.momentum (adam, or sgd/muon with zero momentum) -- no
+            # momentum trajectory exists there to compare against.
+            state.cos_pert_momentum = total_cosine(eps, state.momentum)
         if self.spec.source in ("stale_grad", "stale_friendly", "stale_momentum_friendly", "op_soma_pre"):
             state.last_outer = [g.clone() for g in grads]
         if self.spec.source == "stale_friendly":
