@@ -35,6 +35,8 @@ class Spec:
     origin: str = "both"
     atlas_opt: str = "-"
     mnist: str = "-"
+    shape_scale: bool = True   # Muon outer: multiply by sqrt(max(1, rows/cols)) (Keller et al.); paper's Alg. 2 has none
+    nesterov: bool = True   # Muon/NSGDM outer: orthogonalize g + beta*v (True) or the bare buffer v (False)
 
     @property
     def is_sam(self):
@@ -115,6 +117,13 @@ SPECS = [
     # instead of plain SGD -- "MSOMA". state.momentum is the one buffer every outer updates the
     # same way (v = beta*v + g), so this is a pure outer-optimizer swap, no new source needed.
     Spec("msoma", "MSOMA (Momentum-SAM + Muon)", "muon", "momentum_lookahead", "frobenius", origin="added"),
+    # ---- MoMuSAM (Zhai, Yan, Zhang 2026, arXiv:2610.37225, "Momentum-guided Sharpness-Aware Muon") ----
+    # delta_t = +rho * M_{t-1}/||M_{t-1}||_F (ASCENT sign, unlike msam/msoma), delta_1 = 0, one oracle
+    # call per step, outer step W -= lr * Polar(M_t) on the bare momentum buffer (no Nesterov). The
+    # paper's EMA buffer (1-mu) sum mu^k g differs from state.momentum (sum mu^k g) only by a scalar,
+    # which both the Frobenius normalization and Newton-Schulz orthogonalization are invariant to.
+    Spec("momusam", "MoMuSAM", "muon", "momusam", "frobenius", origin="added", nesterov=False,
+         shape_scale=False),
 ]
 SPEC_BY_NAME = {spec.name: spec for spec in SPECS}
 BASE_OUTERS = ("sgd", "adam", "muon", "nsgdm", "clip_sgd")
@@ -242,6 +251,9 @@ class Engine:
             if t > 0:
                 return [v.clone() for v in state.momentum], 0
             return clean(), 1
+        if source == "momusam":
+            # M_0 = 0 -> delta_1 = 0 (zero-norm convention: 0/||0|| = 0, handled by the 1e-12 guard).
+            return [v.clone() for v in state.momentum], 0
         if source == "momentum_lookahead":
             # Momentum-SAM (Becker et al. 2024): perturbs by SUBTRACTING the momentum
             # direction (w~ = w - rho*v/||v||, a descent-direction lookahead/extrapolation),
@@ -302,7 +314,7 @@ class Engine:
         elif outer in ("muon", "nsgdm"):
             for w, g, v in zip(Ws, grads, state.momentum):
                 v.mul_(self.beta).add_(g)
-                nesterov = g + self.beta * v
+                nesterov = g + self.beta * v if self.spec.nesterov else v.clone()
                 if outer == "muon":
                     step = newton_schulz5(nesterov, self.ns_steps)
                 else:
@@ -310,7 +322,8 @@ class Engine:
                     step = nesterov * bview(size / (frob(nesterov) + 1e-12), nesterov)
                 rows, cols = w.shape[-2], w.shape[-1]
                 self._decay(w, lr)
-                w.sub_(lr * math.sqrt(max(1.0, rows / cols)) * step)
+                scale = math.sqrt(max(1.0, rows / cols)) if self.spec.shape_scale else 1.0
+                w.sub_(lr * scale * step)
                 updates.append(step)
             state.last_update = [u.clone() for u in updates]
         else:

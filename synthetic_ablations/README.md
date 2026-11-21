@@ -102,11 +102,13 @@ Every method is a point in one design space: **SAM step** = (perturbation **sour
 | **Lazy-SOMA** | Lazy (previous-update-reuse) spectral SAM-Muon, no re-orthogonalization — the original "Atlas" baseline | Muon | `stale_update` · `raw` | 1 (2 at t=0) | `atlas_baseline.py` |
 | **MSAM** | **M**omentum-**SAM** (Becker et al. 2024, arXiv:2401.12033) — the momentum buffer itself, lookahead-signed, is the perturbation | SGD | `momentum_lookahead` (`w̃ = w − ρv/‖v‖`) · Frobenius | 1 | `optimizers/msam.py` |
 | **MSOMA** | **M**omentum-**S**AM + Mu**O**n: MSAM's perturbation with a Muon outer step | Muon | `momentum_lookahead` · Frobenius | 1 | – |
+| **MoMuSAM** | **Mo**mentum-guided Sharpness-Aware **Mu**on (Zhai, Yan & Zhang 2026, arXiv:2610.37225, Alg. 2) — the Muon momentum buffer, *ascent*-signed, is the perturbation; bare-buffer Polar outer step, no Nesterov, no shape scaling | Muon | `momusam` (`w̃ = w + ρM/‖M‖`, `δ₁=0`) · Frobenius | 1 | – |
 
 **Vocabulary used in the Perturbation column:**
 - **`friendly`** = F-SAM's bias-corrected direction `g − σ·m`; its stale twin `stale_momentum_friendly` is `g̃_{t-1} − σ(1−β)M_{t-1}`, reusing the *outer's own* Muon momentum `M`, not a separate EMA.
 - **`stale_*`** = computed from the *previous* step's already-available quantities (a past gradient, update, or momentum buffer) instead of a fresh oracle call, bootstrapped with one real gradient call at `t=0`.
 - **`momentum_lookahead`** (MSAM/MSOMA only) *subtracts* the current momentum direction (descent-style extrapolation, matching the paper's sign) — the opposite sign from `stale_momentum` (an unrelated, ascent-style source used by other non-curated variants in `algorithms.py`; do not confuse the two).
+- **`momusam`** (MoMuSAM only) *adds* the Muon momentum direction `w̃ = w + ρM_{t-1}/‖M_{t-1}‖_F` (ascent sign, per the paper — the opposite of `momentum_lookahead`), is skipped (`δ=0`) at `t=0` since `M₀=0`, and needs no gradient bootstrap. Unlike every other Muon-outer row it orthogonalizes the *bare* buffer (no Nesterov `g+βv`) and omits the `√max(1,rows/cols)` shape scaling, exactly as in the paper's Algorithm 2 (`Spec.nesterov=False`, `Spec.shape_scale=False`).
 - **`op_soma_pre`/`op_soma_post`** = the stale direction is projected Frobenius-orthogonal to the current Muon momentum, either before or after NS5 spectral orthogonalization.
 
 **Outer updates** (all per matrix, `lr_t` from the schedule):
@@ -151,9 +153,9 @@ Every method is a point in one design space: **SAM step** = (perturbation **sour
 | `optim.lr.*` | – | fallback learning rates when there is no `tuned_lrs.json` |
 | `tuning.lr_grid.*`, `seeds`, `seed_offset` | – | tuning grids (calibrated so optima are interior) and disjoint tuning seeds |
 
-### 7.1 Detailed Hyperparameter Specifications Across All 15 Optimizers
+### 7.1 Detailed Hyperparameter Specifications Across All 16 Optimizers
 
-The table below summarizes the exact hyperparameter values for all 15 optimizers evaluated across the synthetic heavy-tailed suite. Hyperparameters follow canonical literature standards (Keller et al. 2024 for Muon, Jiang et al. 2023 for Friendly-SAM, Becker et al. 2024 for MSAM, Foret et al. 2021 for SAM).
+The table below summarizes the exact hyperparameter values for all 16 optimizers evaluated across the synthetic heavy-tailed suite. Hyperparameters follow canonical literature standards (Keller et al. 2024 for Muon, Jiang et al. 2023 for Friendly-SAM, Becker et al. 2024 for MSAM, Foret et al. 2021 for SAM).
 
 | Optimizer | Outer Optimizer | Base LR ($\eta$) | Outer Momentum ($\beta$) | Perturbation Source | Perturbation Geometry | Perturbation Radius ($\rho$) Grid | Friendly ($\lambda, \sigma$) | NS5 Steps | Oracle Calls / Step | Canonical Reference / Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -170,6 +172,7 @@ The table below summarizes the exact hyperparameter values for all 15 optimizers
 | **Lazy-SOMA** | Muon | 0.02 | 0.95 | `stale_update` | Raw (`raw`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 *(2 at $t=0$)* | Reuses previous update directly (Atlas baseline) |
 | **MSAM** | SGD | 0.1 | 0.9 | `momentum_lookahead` | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 | Becker et al. (2024); effective step $\frac{\eta}{1-\mu}=1.0$ |
 | **MSOMA** | Muon | 0.02 | 0.95 | `momentum_lookahead` | Frobenius (`global`, `per-layer`) | $13 \text{ values: } [10^{-3}, 10^1]$ | – | – | 1 | MSAM perturbation with Muon outer step |
+| **MoMuSAM** | Muon | 0.02 | 0.95 | `momusam` | Frobenius (`global`, `per-layer`) | $10 \text{ values: } [10^{-3}, 1]$ | – | 5 | 1 | Zhai et al. (2026); `nesterov=False`, `shape_scale=False`; also run at the paper's theory setting $\eta=\rho=T^{-3/4}$, $1-\mu=T^{-1/2}$ (§8.4) |
 | **Muon** *(Baseline)* | Muon | 0.02 | 0.95 | None | None | None | – | 5 | 1 | Keller et al. (2024); no perturbation |
 | **AdamW** *(Baseline)* | AdamW | 0.003 | $\beta_1=0.9, \beta_2=0.999$ | None | None | None | – | – | 1 | Loshchilov & Hutter (2019); no perturbation |
 
@@ -208,6 +211,8 @@ why isotropic needs a ridge term for a well-posed optimum). Per algorithm/α, th
 one minimizing the primary metric (median gap for linear, median validation loss for nonlinear)
 **among ρ with ≤10% seed divergence** — plain `argmin` over all ρ can otherwise pick a ρ where only
 a handful of surviving seeds happen to post an unusually low value.
+
+> **MoMuSAM (added after the original 13-algorithm analysis).** A `MoMuSAM` row now follows `MSOMA` in each 8.1/8.2 results table (same selection rule: median over all seeds and both Frobenius modes, ρ ≤ 1.0, ≤10% divergence, each table's own best ρ; MSAM rows were regenerated with the same code and reproduce the tables exactly). It wins no column, so no bolding changed. The Takeaways bullets in 8.1/8.2 ("7 of 13 beat Muon", etc.) were written for the original 13 and are left as-is; MoMuSAM's own comparison is in 8.4.
 
 **Hyperparameters.** Every curated algorithm uses `optim.sgd_momentum: 0` and `lr.sgd: 1.0` /
 `lr.muon: 0.02` / `lr.adam: 0.003`, **except** `MSAM`/`MSOMA`, which require `optim.sgd_momentum: 0.9`
@@ -258,6 +263,7 @@ Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `F* ≈
 | Lazy-SOMA | 0.4128⚠ | 0.001⚠ | 0.06207⚠ | 0.001⚠ | 0.03163⚠ | 0.001⚠ | 0.01656⚠ | 0.001⚠ |
 | MSAM | 5.689 | 1 | 0.1344 | 0.5 | 0.03517 | 1 | 0.0154 | 1 |
 | MSOMA | 0.3891 | 1 | 0.05763 | 1 | 0.02829 | 1 | 0.01465 | 1 |
+| MoMuSAM | 0.4337⚠ | 0.001⚠ | 0.06473⚠ | 0.001⚠ | 0.03278⚠ | 0.001⚠ | 0.01697⚠ | 0.001⚠ |
 | Muon | 0.4127 | – | 0.06204 | – | 0.03161 | – | 0.01654 | – |
 | AdamW | 0.5593 | – | 0.109 | – | 0.05922 | – | 0.03642 | – |
 
@@ -288,7 +294,7 @@ Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `F* ≈
 ![Optimality gap vs rho - Anisotropic](results/heavytailed_figures_preview/gap_vs_rho.png)
 
 > x-axis capped at ρ=1.0 per the modeling constraint (pooled per curated algorithm, log-log axes,
-> IQR band, `Muon`/`AdamW` dashed baselines, 13-color CVD-safe palette).
+> IQR band, `Muon`/`AdamW` dashed baselines, 13-color CVD-safe palette; `MoMuSAM` is the thick black curve, added in the 14th slot). All six preview figures (gap, val accuracy, train loss × anisotropic/isotropic) are regenerated by `python -m synthetic_ablations.make_readme_figures`, which reads the sweep `finals.csv` files directly.
 
 #### 8.1b Isotropic Noise
 
@@ -309,6 +315,7 @@ Median final gap `F − F*` at best stable ρ (0% divergence everywhere; `ridge:
 | Lazy-SOMA | 0.9008 | 1 | 0.2221 | 0.5 | 0.111 | 0.2 | 0.05516 | 0.001⚠ |
 | MSAM | 8.976 | 1 | 1.005 | 0.001⚠ | 0.2215 | 1 | 0.05525 | 1 |
 | MSOMA | 0.9906 | 1 | 0.2268 | 1 | 0.1101 | 1 | 0.05257 | 1 |
+| MoMuSAM | 1.062⚠ | 0.001⚠ | 0.2381 | 1 | 0.1194 | 0.2 | 0.05789 | 0.1 |
 | Muon | 1.015 | – | 0.2314 | – | 0.1145 | – | 0.05516 | – |
 | AdamW | 0.3822 | – | 0.1904 | – | 0.1397 | – | 0.09864 | – |
 
@@ -359,6 +366,7 @@ Validation accuracy (%) at best stable ρ:
 | Lazy-SOMA | 38.09 | 0.001⚠ | 43.36 | 0.2 | 45.12 | 0.1 | 44.82 | 0.001⚠ |
 | MSAM | 36.33 | 0.005 | 39.06 | 0.1 | 39.75 | 0.05 | 42.58 | 0.002 |
 | MSOMA | 38.28 | 0.001⚠ | 42.97 | 0.001⚠ | 44.73 | 0.005 | 44.92 | 0.5 |
+| MoMuSAM | 37.30 | 0.005 | 43.46 | 0.005 | 44.73 | 0.5 | 45.70 | 0.5 |
 | Muon | 38.09 | – | 42.87 | – | 44.04 | – | 44.34 | – |
 | AdamW | 28.61 | – | 41.50 | – | 44.24 | – | 45.41 | – |
 
@@ -379,6 +387,7 @@ Training accuracy (%) at the same checkpoints:
 | Lazy-SOMA | 58.01 | 0.002 | 92.38 | 0.005 | 98.73 | 0.002 | 100.00 | 0.002 |
 | MSAM | 91.50 | 0.05 | 99.61 | 0.05 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
 | MSOMA | 58.69 | 1 | 93.95 | 1 | 99.12 | 1 | 100.00 | 0.002 |
+| MoMuSAM | 57.81⚠ | 0.001⚠ | 93.55 | 0.005 | 98.83 | 0.005 | 100.00⚠ | 0.001⚠ |
 | Muon | 57.91 | – | 92.38 | – | 98.73 | – | 99.90 | – |
 | AdamW | 36.91 | – | 61.82 | – | 71.78 | – | 79.49 | – |
 
@@ -399,6 +408,7 @@ Validation loss at the same checkpoints:
 | Lazy-SOMA | 2.486 | 0.001⚠ | 2.168 | 0.5 | 2.161 | 0.5 | 2.246 | 0.5 |
 | MSAM | 538.1 | 0.5 | 53.59 | 0.2 | 9.761 | 1 | 4.886 | 1 |
 | MSOMA | 2.474 | 1 | 2.356 | 0.001⚠ | 2.516 | 0.001⚠ | 2.741 | 0.02 |
+| MoMuSAM | 2.523⚠ | 0.001⚠ | 2.244 | 1 | 2.301 | 0.5 | 2.376 | 0.5 |
 | Muon | 2.486 | – | 2.357 | – | 2.514 | – | 2.756 | – |
 | AdamW | 2.928 | – | 2.075 | – | 1.987 | – | 1.948 | – |
 
@@ -428,6 +438,7 @@ Validation accuracy (%) at best stable ρ:
 | Lazy-SOMA | 36.33 | 0.05 | 43.75 | 0.2 | 45.12 | 0.02 | 45.12 | 0.01 |
 | MSAM | 36.13 | 0.002 | 39.26 | 0.1 | 39.65 | 0.1 | 42.19 | 0.05 |
 | MSOMA | 36.23 | 0.1 | 43.46 | 0.002 | 45.41 | 0.05 | 44.34 | 0.05 |
+| MoMuSAM | 36.13⚠ | 0.001⚠ | 43.46 | 0.5 | 44.43 | 0.002 | 45.31 | 0.5 |
 | Muon | 36.13 | – | 43.26 | – | 45.21 | – | 43.75 | – |
 | AdamW | 40.62 | – | 42.97 | – | 44.14 | – | 45.80 | – |
 
@@ -448,6 +459,7 @@ Training accuracy (%) at the same checkpoints:
 | Lazy-SOMA | 53.81 | 0.001⚠ | 89.26 | 0.001⚠ | 97.66 | 0.01 | 99.61 | 0.001⚠ |
 | MSAM | 91.21 | 0.1 | 99.80 | 0.05 | 100.00 | 0.001⚠ | 100.00 | 0.001⚠ |
 | MSOMA | 54.59 | 1 | 90.72 | 1 | 98.44 | 1 | 99.80 | 1 |
+| MoMuSAM | 53.32 | 1 | 89.94 | 0.01 | 98.14 | 0.02 | 99.80⚠ | 0.001⚠ |
 | Muon | 53.91 | – | 89.16 | – | 97.56 | – | 99.61 | – |
 | AdamW | 52.25 | – | 67.09 | – | 73.63 | – | 78.71 | – |
 
@@ -468,6 +480,7 @@ Validation loss at the same checkpoints:
 | Lazy-SOMA | 2.586 | 0.005 | 2.144 | 0.5 | 2.156 | 0.5 | 2.249 | 0.5 |
 | MSAM | 574.4 | 1 | 46.04 | 1 | 9.197 | 1 | 4.836 | 0.5 |
 | MSOMA | 2.58 | 1 | 2.246 | 0.02 | 2.367 | 0.01 | 2.641 | 0.002 |
+| MoMuSAM | 2.616 | 0.1 | 2.259 | 0.5 | 2.241 | 0.5 | 2.343 | 0.5 |
 | Muon | 2.586 | – | 2.25 | – | 2.369 | – | 2.642 | – |
 | AdamW | 2.276 | – | 2.029 | – | 1.967 | – | 1.944 | – |
 
@@ -752,3 +765,61 @@ more than either agrees with mean is itself informative, not a discrepancy to ex
   by the metric correction: tail-heaviness (α) remains the dominant driver of cos(θ) for most of the
   curated set, with `FSAM`/`FSAM+AdamW` a consistent, genuine counterexample** — reassuring, since it
   means this specific qualitative finding was not an artifact of the bug being fixed here.
+
+### 8.4 MoMuSAM (Momentum-guided Sharpness-Aware Muon)
+
+**Algorithm.** Zhai, Yan & Zhang (2026), arXiv:2610.37225, Algorithm 2: `M_t = μM_{t-1} + (1−μ)∇ℓ(W_{t-1}+δ_t)`,
+`W_t = W_{t-1} − η·Polar(M_t)`, `δ_{t+1} = ρ·M_t/‖M_t‖_F`, with `M_0=0`, `δ_1=0`. One oracle call per step (Muon's cost);
+MuSAM, the paper's two-call variant, is not implemented here. Implemented as spec `momusam` in `algorithms.py` and verified against
+a literal transcription of Algorithm 2 in `tests/test_momusam.py` (agrees to 1e-9 on a tall 8×3 matrix, where the shape scaling
+would show up). Two deliberate differences from the repo's other Muon-outer rows, both following the paper: it orthogonalizes
+the bare momentum buffer (no Nesterov `g+βv`), and it omits the `√max(1, rows/cols)` update scaling. (The repo's buffer is
+`v = βv + g` rather than the paper's EMA; they differ by a scalar, to which both the Frobenius normalization and Newton–Schulz are invariant.)
+
+**Runs.** Same problems, noise and training setup as 8.1/8.2 (problem hashes match the existing runs); α ∈ {1.1, 1.3, 1.6, 2, 3, ∞},
+the 10-point ρ grid, both Frobenius modes, 8 seeds, 500 steps, `lr=0.02`, `μ=0.95`, cosine schedule (configs
+`{mse,nn}_{anisotropic,isotropic}_momusam.yaml`, results in `results/<name>_momusam/`; 960 rows each, **0% divergence**).
+The paper's own prescription — `η = ρ = T^{-3/4}`, `1−μ = T^{-1/2}`, constant η — gives `η=ρ=0.00946`, `μ=0.9553` at `T=500`
+(configs `*_momusam_theory.yaml`, results in `results/<name>_momusam_theory/`; 96 rows each, 0% divergence).
+The α=1.3 and α=∞ columns are in the CSVs but omitted from the tables, as in 8.1/8.2. `run.measure_alignment` was not enabled for these runs, so MoMuSAM has no 8.3 cos(θ) data.
+
+**Tuned ρ vs. Muon** (rows as in the 8.1/8.2 tables; Muon rows are the baselines there):
+
+| Problem | Metric | MoMuSAM α=1.1 | α=1.6 | α=2 | α=3 | Muon α=1.1 | α=1.6 | α=2 | α=3 |
+|---|---|---|---|---|---|---|---|---|---|
+| Linear, anisotropic | gap ↓ | 0.4337 | 0.06473 | 0.03278 | 0.01697 | 0.4127 | 0.06204 | 0.03161 | 0.01654 |
+| Linear, isotropic | gap ↓ | 1.062 | 0.2381 | 0.1194 | 0.05789 | 1.015 | 0.2314 | 0.1145 | 0.05516 |
+| NN, anisotropic | val loss ↓ | 2.523 | 2.244 | 2.301 | 2.376 | 2.486 | 2.357 | 2.514 | 2.756 |
+| NN, isotropic | val loss ↓ | 2.616 | 2.259 | 2.241 | 2.343 | 2.586 | 2.25 | 2.369 | 2.642 |
+| NN, anisotropic | val acc (%) ↑ | 37.30 | 43.46 | 44.73 | 45.70 | 38.09 | 42.87 | 44.04 | 44.34 |
+| NN, isotropic | val acc (%) ↑ | 36.13 | 43.46 | 44.43 | 45.31 | 36.13 | 43.26 | 45.21 | 43.75 |
+
+**Paper's theory hyperparameters (no tuning; one fixed ρ=η):**
+
+| Problem | Metric | α=1.1 | α=1.6 | α=2 | α=3 |
+|---|---|---|---|---|---|
+| Linear, anisotropic | gap ↓ | 0.4737 | 0.0935 | 0.0547 | 0.0324 |
+| Linear, isotropic | gap ↓ | 0.9685 | 0.2432 | 0.1343 | 0.0745 |
+| NN, anisotropic | val loss ↓ | 2.456 | 2.343 | 2.522 | 2.774 |
+| NN, isotropic | val loss ↓ | 2.513 | 2.239 | 2.433 | 2.711 |
+| NN, anisotropic | val acc (%) ↑ | 36.23 | 41.21 | 44.24 | 45.21 |
+| NN, isotropic | val acc (%) ↑ | 36.72 | 43.65 | 44.53 | 43.75 |
+
+**Takeaways:**
+- **Linear regression: no benefit over Muon.** Tuned MoMuSAM is 2–6% *worse* than plain Muon at every α in both noise settings,
+  and on the anisotropic problem its best ρ is pinned at the grid's lower edge (0.001⚠) at every α — i.e. the perturbation does not
+  help and the best MoMuSAM is the near-unperturbed one. That residual gap to Muon is therefore the outer-step difference
+  (bare-buffer Polar vs. Nesterov), not sharpness. On the isotropic problem the best ρ is larger at α ≥ 1.6 (0.1–1) but still does not beat Muon.
+- **Nonlinear classification: clear gain over Muon at α ≥ 1.6, none at α=1.1.** Validation loss improves over Muon at
+  α=1.6/2/3 by 5%/8%/14% (anisotropic) and by −0.4%/5%/11% (isotropic; at α=1.6 it ties/loses slightly), and validation accuracy by
+  0.6–1.4 points (anisotropic, 3 of 4 α) — but at the heaviest tail (α=1.1) it is *worse* than Muon on val loss, with ρ*=0.001⚠ on
+  the anisotropic problem (perturbation off). It reaches no column best (SOMA/FP-SOMA/SpecSAM-Muon and the AdamW-outer variants remain ahead).
+- **It is robust, unlike the SGD-outer family.** 0% divergence everywhere, and val loss at α=1.1 is 2.5–2.6 versus 490–575 for SAM/FSAM/MSAM
+  — the same Muon-outer robustness seen for `MSOMA` in 8.2.
+- **The paper's no-tuning recipe is mixed.** On the NN problems it is close to the tuned-ρ rows (val loss within ~10% at α ≤ 2, 17% worse at α=3 anisotropic: 2.774 vs 2.376) and
+  *beats* Muon's val loss at α=1.1 and 1.6 on both (anisotropic 2.456/2.343 vs 2.486/2.357; isotropic 2.513/2.239 vs 2.586/2.25), but is worse than Muon at α ≥ 2. On the linear problems it is
+  much worse than tuned MoMuSAM on the anisotropic problem (gap 0.0935/0.0547/0.0324 vs 0.0647/0.0328/0.0170 at α ≥ 1.6, since its fixed ρ=0.0095 is far from the tuned 0.001),
+  and on the isotropic problem it beats Muon only at α=1.1 (0.9685 vs 1.015). These are not like-for-like with the Muon rows: the theory runs also change η (0.0095, constant) and μ (0.955).
+- **Caveat:** the paper reports gains on CIFAR/NanoGPT-scale benchmarks and has no synthetic experiments; these tables only say what happens on this
+  testbed (a 500-step, 8-seed, 32×64 two-matrix problem), and the 8-seed medians at 500 steps are noisy at the ~1% level.
+
