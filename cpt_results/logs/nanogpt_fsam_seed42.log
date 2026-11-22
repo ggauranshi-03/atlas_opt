@@ -1,0 +1,84 @@
+
+### 2026-10-13 08:40:58 GPU 1: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/nanogpt_v2.yaml -o fsam -e 15 -s 42 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['fsam'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: FSAM | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run trge82x9
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_084105-trge82x9
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run FSAM_seed42
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/trge82x9
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [fsam] for 15 epochs...
+  [FSAM          ] Epoch  1/15 | Train Loss: 3.8048 | Train Acc: 33.67% | Val Loss: 3.5974 | Val Acc: 35.34% | Time: 514.3s | LR: 3.000e-01
+  [FSAM          ] Epoch  2/15 | Train Loss: 3.7718 | Train Acc: 33.79% | Val Loss: 3.4183 | Val Acc: 37.68% | Time: 458.2s | LR: 3.000e-01
+  [FSAM          ] Epoch  3/15 | Train Loss: 3.5161 | Train Acc: 36.53% | Val Loss: 3.5356 | Val Acc: 35.87% | Time: 452.9s | LR: 3.000e-01
+  [FSAM          ] Epoch  4/15 | Train Loss: 3.4617 | Train Acc: 36.89% | Val Loss: 3.3042 | Val Acc: 38.74% | Time: 459.6s | LR: 3.000e-01
+  [FSAM          ] Epoch  5/15 | Train Loss: 3.4142 | Train Acc: 37.45% | Val Loss: 3.2958 | Val Acc: 38.94% | Time: 454.8s | LR: 3.000e-01
+  [FSAM          ] Epoch  6/15 | Train Loss: 3.4367 | Train Acc: 37.17% | Val Loss: 3.2820 | Val Acc: 39.08% | Time: 460.6s | LR: 3.000e-01
+  [FSAM          ] Epoch  7/15 | Train Loss: 3.3893 | Train Acc: 37.71% | Val Loss: 3.2921 | Val Acc: 38.77% | Time: 458.1s | LR: 3.000e-01
+  [FSAM          ] Epoch  8/15 | Train Loss: 3.3636 | Train Acc: 37.99% | Val Loss: 3.2716 | Val Acc: 39.21% | Time: 461.2s | LR: 3.000e-01
+  [FSAM          ] Epoch  9/15 | Train Loss: 3.4112 | Train Acc: 37.44% | Val Loss: 3.3166 | Val Acc: 38.61% | Time: 459.9s | LR: 3.000e-01
+  [FSAM          ] Epoch 10/15 | Train Loss: 3.3916 | Train Acc: 37.62% | Val Loss: 3.2770 | Val Acc: 39.04% | Time: 460.5s | LR: 3.000e-01
+  [FSAM          ] Epoch 11/15 | Train Loss: 3.3549 | Train Acc: 38.07% | Val Loss: 3.2692 | Val Acc: 39.22% | Time: 460.4s | LR: 3.000e-01
+  [FSAM          ] Epoch 12/15 | Train Loss: 3.3577 | Train Acc: 38.04% | Val Loss: 3.2593 | Val Acc: 39.24% | Time: 451.9s | LR: 3.000e-01
+  [FSAM          ] Epoch 13/15 | Train Loss: 3.3506 | Train Acc: 38.19% | Val Loss: 3.2543 | Val Acc: 39.30% | Time: 460.5s | LR: 2.000e-01
+  [FSAM          ] Epoch 14/15 | Train Loss: 3.3404 | Train Acc: 38.32% | Val Loss: 3.2513 | Val Acc: 39.35% | Time: 460.1s | LR: 1.000e-01
+  [FSAM          ] Epoch 15/15 | Train Loss: 3.3618 | Train Acc: 38.02% | Val Loss: 3.2490 | Val Acc: 39.37% | Time: 460.8s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 14-14, summary, console lines 22-22
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▂▁▂▁▂▂▂▂▂▂▁▂▂▂
+wandb: train/accuracy ▁▁▅▆▇▆▇█▇▇█████
+wandb:     train/loss ██▄▃▂▂▂▁▂▂▁▁▁▁▁
+wandb:   val/accuracy ▁▅▂▇▇▇▇█▇▇█████
+wandb:       val/loss █▄▇▂▂▂▂▁▂▂▁▁▁▁▁
+wandb: val/perplexity █▄▇▂▂▂▂▁▂▁▁▁▁▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 460.82737
+wandb:      train/accuracy 38.01886
+wandb:          train/loss 3.36182
+wandb:        val/accuracy 39.37231
+wandb:            val/loss 3.24902
+wandb:      val/perplexity 25.76498
+wandb: 
+wandb: 🚀 View run FSAM_seed42 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/trge82x9
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_084105-trge82x9/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed42_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: fsam           | Loss: 3.3618 | Perplexity    : 25.76 | Time: 6933.9s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

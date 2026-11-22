@@ -1,0 +1,93 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run dez31wym
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261016_170903-dez31wym
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run fsam_ortho_muon_stale_momentum_seed43_ptq
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT/runs/dez31wym
+==========================================================================================
+  PTQ BENCHMARK | config=nanogpt_v2 | optimizer=fsam_ortho_muon_stale_momentum | training seed=43
+  checkpoint=checkpoints/nanogpt_v2_fsam_ortho_muon_stale_momentum_seed43_epoch15.pt
+  methods=['awq'] | settings(wbits:group)=[(4, 128)] | calib seeds=[0, 1, 2]
+==========================================================================================
+  Loading pretrained gpt2 (fp32 master weights)...
+  eval tokens: wikitext2=287,232 fineweb=1,048,576
+  quantized weights: 84,934,656 / 124,439,808 params (68.3%)
+  [FP     ] wikitext2_ppl=43.3407 | fineweb_ppl=22.9621 | fineweb_acc=40.4899
+    [awq] block 0: best scale ratios [0.6, 0.2, 0.1]
+    [awq] block 1: best scale ratios [0.45, 0.35, 0.6]
+    [awq] block 2: best scale ratios [0.4, 0.2, 0.45]
+    [awq] block 3: best scale ratios [0.3, 0.4, 0.35]
+    [awq] block 4: best scale ratios [0.35, 0.35, 0.3]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.35]
+    [awq] block 6: best scale ratios [0.25, 0.4, 0.3]
+    [awq] block 7: best scale ratios [0.25, 0.35, 0.45]
+    [awq] block 8: best scale ratios [0.2, 0.35, 0.35]
+    [awq] block 9: best scale ratios [0.25, 0.3, 0.4]
+    [awq] block 10: best scale ratios [0.3, 0.25, 0.35]
+    [awq] block 11: best scale ratios [0.3, 0.25, 0.35]
+  [W4g128 AWQ  seed=0] wikitext2_ppl=46.1175 | fineweb_ppl=23.9071 | fineweb_acc=40.0135 | quant 36.0s
+    [awq] block 0: best scale ratios [0.6, 0.2, 0.3]
+    [awq] block 1: best scale ratios [0.45, 0.35, 0.45]
+    [awq] block 2: best scale ratios [0.4, 0.55, 0.45]
+    [awq] block 3: best scale ratios [0.3, 0.4, 0.3]
+    [awq] block 4: best scale ratios [0.35, 0.35, 0.3]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.35]
+    [awq] block 6: best scale ratios [0.25, 0.4, 0.3]
+    [awq] block 7: best scale ratios [0.25, 0.3, 0.4]
+    [awq] block 8: best scale ratios [0.2, 0.35, 0.25]
+    [awq] block 9: best scale ratios [0.25, 0.3, 0.4]
+    [awq] block 10: best scale ratios [0.3, 0.25, 0.35]
+    [awq] block 11: best scale ratios [0.35, 0.25, 0.35]
+  [W4g128 AWQ  seed=1] wikitext2_ppl=45.7368 | fineweb_ppl=23.8997 | fineweb_acc=39.9950 | quant 36.6s
+    [awq] block 0: best scale ratios [0.6, 0.2, 0.3]
+    [awq] block 1: best scale ratios [0.45, 0.35, 0.6]
+    [awq] block 2: best scale ratios [0.4, 0.2, 0.45]
+    [awq] block 3: best scale ratios [0.3, 0.4, 0.35]
+    [awq] block 4: best scale ratios [0.35, 0.35, 0.3]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.35]
+    [awq] block 6: best scale ratios [0.25, 0.4, 0.3]
+    [awq] block 7: best scale ratios [0.25, 0.35, 0.4]
+    [awq] block 8: best scale ratios [0.2, 0.35, 0.25]
+    [awq] block 9: best scale ratios [0.25, 0.3, 0.4]
+    [awq] block 10: best scale ratios [0.25, 0.25, 0.35]
+    [awq] block 11: best scale ratios [0.35, 0.2, 0.35]
+  [W4g128 AWQ  seed=2] wikitext2_ppl=46.1012 | fineweb_ppl=23.8999 | fineweb_acc=40.0101 | quant 43.2s
+  results -> ptq_results/nanogpt_v2.csv, ptq_results/nanogpt_v2/fsam_ortho_muon_stale_momentum_seed43.json
+wandb: uploading artifact run-dez31wym-ptq_table; updating run metadata
+wandb: uploading artifact run-dez31wym-ptq_table
+wandb: uploading media/table/ptq_table_4_358b4973c0e187934dc6.table.json; uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 4-4, summary
+wandb: 
+wandb: Run history:
+wandb:    ptq/calib_seed ▁▅█
+wandb:   ptq/fineweb_acc █▁▁▁
+wandb:   ptq/fineweb_ppl ▁███
+wandb:    ptq/group_size ▁▁▁
+wandb:    ptq/method_awq ▁███
+wandb:  ptq/quant_time_s ▁▂█
+wandb:          ptq/step ▁▃▆█
+wandb:         ptq/wbits █▁▁▁
+wandb: ptq/wikitext2_ppl ▁█▇█
+wandb: 
+wandb: Run summary:
+wandb:   awq_fineweb_acc_delta_pct -1.19453
+wandb:        awq_fineweb_acc_mean 40.00622
+wandb:   awq_fineweb_ppl_delta_pct 4.09446
+wandb:        awq_fineweb_ppl_mean 23.90224
+wandb: awq_wikitext2_ppl_delta_pct 6.10152
+wandb:      awq_wikitext2_ppl_mean 45.98515
+wandb:              fp_fineweb_acc 40.48989
+wandb:              fp_fineweb_ppl 22.96207
+wandb:            fp_wikitext2_ppl 43.3407
+wandb:              ptq/calib_seed 2
+wandb:                          +9 ...
+wandb: 
+wandb: 🚀 View run fsam_ortho_muon_stale_momentum_seed43_ptq at: https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT/runs/dez31wym
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT
+wandb: Synced 5 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261016_170903-dez31wym/logs

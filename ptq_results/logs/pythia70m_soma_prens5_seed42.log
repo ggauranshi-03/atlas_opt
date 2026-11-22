@@ -1,0 +1,74 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 49poqf56
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261016_171849-49poqf56
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run soma_prens5_seed42_ptq
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/V2-PTQ-Pythia70M
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/V2-PTQ-Pythia70M/runs/49poqf56
+==========================================================================================
+  PTQ BENCHMARK | config=pythia70m_v2 | optimizer=soma_prens5 | training seed=42
+  checkpoint=checkpoints/pythia70m_v2_soma_prens5_seed42_epoch14.pt
+  methods=['awq'] | settings(wbits:group)=[(4, 128)] | calib seeds=[0, 1, 2]
+==========================================================================================
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  eval tokens: wikitext2=288,256 fineweb=1,048,576
+  quantized weights: 18,874,368 / 70,426,624 params (26.8%)
+  [FP     ] wikitext2_ppl=67.3541 | fineweb_ppl=33.6371 | fineweb_acc=36.2303
+    [awq] block 0: best scale ratios [0.45, 0.3, 0.25]
+    [awq] block 1: best scale ratios [0.4, 0.35, 0.4]
+    [awq] block 2: best scale ratios [0.45, 0.3, 0.35]
+    [awq] block 3: best scale ratios [0.55, 0.4, 0.45]
+    [awq] block 4: best scale ratios [0.4, 0.3, 0.5]
+    [awq] block 5: best scale ratios [0.55, 0.35, 0.4]
+  [W4g128 AWQ  seed=0] wikitext2_ppl=77.1516 | fineweb_ppl=37.1860 | fineweb_acc=35.0954 | quant 4.1s
+    [awq] block 0: best scale ratios [0.45, 0.3, 0.25]
+    [awq] block 1: best scale ratios [0.4, 0.35, 0.35]
+    [awq] block 2: best scale ratios [0.45, 0.3, 0.3]
+    [awq] block 3: best scale ratios [0.55, 0.4, 0.45]
+    [awq] block 4: best scale ratios [0.3, 0.3, 0.5]
+    [awq] block 5: best scale ratios [0.6, 0.35, 0.45]
+  [W4g128 AWQ  seed=1] wikitext2_ppl=76.9612 | fineweb_ppl=37.1456 | fineweb_acc=35.0743 | quant 3.9s
+    [awq] block 0: best scale ratios [0.45, 0.3, 0.25]
+    [awq] block 1: best scale ratios [0.45, 0.35, 0.4]
+    [awq] block 2: best scale ratios [0.45, 0.3, 0.35]
+    [awq] block 3: best scale ratios [0.55, 0.4, 0.45]
+    [awq] block 4: best scale ratios [0.25, 0.3, 0.5]
+    [awq] block 5: best scale ratios [0.55, 0.35, 0.45]
+  [W4g128 AWQ  seed=2] wikitext2_ppl=75.4353 | fineweb_ppl=37.1412 | fineweb_acc=35.0982 | quant 3.9s
+  results -> ptq_results/pythia70m_v2.csv, ptq_results/pythia70m_v2/soma_prens5_seed42.json
+wandb: uploading artifact run-49poqf56-ptq_table; updating run metadata
+wandb: uploading artifact run-49poqf56-ptq_table
+wandb: uploading config.yaml; uploading media/table/ptq_table_4_c54db4735fd76311b6d8.table.json; uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 3-4, summary, console lines 25-30
+wandb: 
+wandb: Run history:
+wandb:    ptq/calib_seed ▁▅█
+wandb:   ptq/fineweb_acc █▁▁▁
+wandb:   ptq/fineweb_ppl ▁███
+wandb:    ptq/group_size ▁▁▁
+wandb:    ptq/method_awq ▁███
+wandb:  ptq/quant_time_s █▁▁
+wandb:          ptq/step ▁▃▆█
+wandb:         ptq/wbits █▁▁▁
+wandb: ptq/wikitext2_ppl ▁██▇
+wandb: 
+wandb: Run summary:
+wandb:   awq_fineweb_acc_delta_pct -3.14924
+wandb:        awq_fineweb_acc_mean 35.0893
+wandb:   awq_fineweb_ppl_delta_pct 10.46619
+wandb:        awq_fineweb_ppl_mean 37.15763
+wandb: awq_wikitext2_ppl_delta_pct 13.60254
+wandb:      awq_wikitext2_ppl_mean 76.516
+wandb:              fp_fineweb_acc 36.23028
+wandb:              fp_fineweb_ppl 33.63711
+wandb:            fp_wikitext2_ppl 67.35413
+wandb:              ptq/calib_seed 2
+wandb:                          +9 ...
+wandb: 
+wandb: 🚀 View run soma_prens5_seed42_ptq at: https://wandb.ai/dcll-iiitd/V2-PTQ-Pythia70M/runs/49poqf56
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/V2-PTQ-Pythia70M
+wandb: Synced 5 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261016_171849-49poqf56/logs

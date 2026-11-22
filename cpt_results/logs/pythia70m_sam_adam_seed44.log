@@ -1,0 +1,80 @@
+
+### 2026-10-13 00:45:36 GPU 6: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/pythia70m_v2.yaml -o sam_adam -e 14 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['sam_adam'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: SAM+AdamW | Epochs: 14
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run nny2mw0f
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_004545-nny2mw0f
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run SAM+AdamW_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/nny2mw0f
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [sam_adam] for 14 epochs...
+  [SAM+AdamW     ] Epoch  1/14 | Train Loss: 3.7270 | Train Acc: 34.37% | Val Loss: 3.7409 | Val Acc: 34.18% | Time: 304.7s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  2/14 | Train Loss: 3.7113 | Train Acc: 34.62% | Val Loss: 3.7211 | Val Acc: 34.46% | Time: 238.8s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  3/14 | Train Loss: 3.6962 | Train Acc: 34.76% | Val Loss: 3.7070 | Val Acc: 34.55% | Time: 229.6s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  4/14 | Train Loss: 3.6909 | Train Acc: 34.79% | Val Loss: 3.6963 | Val Acc: 34.65% | Time: 236.1s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  5/14 | Train Loss: 3.6908 | Train Acc: 34.73% | Val Loss: 3.6810 | Val Acc: 34.84% | Time: 224.4s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  6/14 | Train Loss: 3.6920 | Train Acc: 34.71% | Val Loss: 3.6858 | Val Acc: 34.84% | Time: 237.4s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  7/14 | Train Loss: 3.6661 | Train Acc: 34.97% | Val Loss: 3.6682 | Val Acc: 34.94% | Time: 237.6s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  8/14 | Train Loss: 3.6543 | Train Acc: 35.13% | Val Loss: 3.6712 | Val Acc: 34.90% | Time: 236.9s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch  9/14 | Train Loss: 3.6646 | Train Acc: 35.04% | Val Loss: 3.6648 | Val Acc: 35.04% | Time: 238.6s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch 10/14 | Train Loss: 3.6417 | Train Acc: 35.25% | Val Loss: 3.6577 | Val Acc: 35.05% | Time: 235.8s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch 11/14 | Train Loss: 3.6276 | Train Acc: 35.36% | Val Loss: 3.6524 | Val Acc: 35.13% | Time: 337.4s | LR: 8.480e-05
+  [SAM+AdamW     ] Epoch 12/14 | Train Loss: 3.6284 | Train Acc: 35.35% | Val Loss: 3.6333 | Val Acc: 35.26% | Time: 495.5s | LR: 6.057e-05
+  [SAM+AdamW     ] Epoch 13/14 | Train Loss: 3.5968 | Train Acc: 35.67% | Val Loss: 3.6095 | Val Acc: 35.48% | Time: 494.4s | LR: 3.029e-05
+  [SAM+AdamW     ] Epoch 14/14 | Train Loss: 3.5731 | Train Acc: 35.85% | Val Loss: 3.5838 | Val Acc: 35.69% | Time: 495.8s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 13-13, summary, console lines 19-19
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▄▁
+wandb:         time_s ▃▁▁▁▁▁▁▁▁▁▄███
+wandb: train/accuracy ▁▂▃▃▃▃▄▅▄▅▆▆▇█
+wandb:     train/loss █▇▇▆▆▆▅▅▅▄▃▄▂▁
+wandb:   val/accuracy ▁▂▃▃▄▄▅▄▅▅▅▆▇█
+wandb:       val/loss █▇▆▆▅▆▅▅▅▄▄▃▂▁
+wandb: val/perplexity █▇▆▆▅▅▅▅▄▄▄▃▂▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 495.77548
+wandb:      train/accuracy 35.85005
+wandb:          train/loss 3.57314
+wandb:        val/accuracy 35.69129
+wandb:            val/loss 3.58382
+wandb:      val/perplexity 36.01076
+wandb: 
+wandb: 🚀 View run SAM+AdamW_seed44 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/nny2mw0f
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_004545-nny2mw0f/logs
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_v2                        | Opt: sam_adam       | Loss: 3.5731 | Perplexity    : 36.01 | Time: 4242.9s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

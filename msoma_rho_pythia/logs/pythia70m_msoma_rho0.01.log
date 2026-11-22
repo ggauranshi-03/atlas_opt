@@ -1,0 +1,67 @@
+
+>>> Running Benchmark for Optimizers: ['msoma'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_msoma_rho0.01 | Optimizer: MSOMA | Epochs: 3
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run b4o48aro
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261014_165406-b4o48aro
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run MSOMA_seed0
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia-msoma-rho
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia-msoma-rho/runs/b4o48aro
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_msoma_rho0.01] with optimizer [msoma] for 3 epochs...
+  [MSOMA         ] Epoch  1/3 | Train Loss: 3.8757 | Train Acc: 32.16% | Val Loss: 3.7269 | Val Acc: 34.27% | Time: 224.0s | LR: 8.480e-04
+  [MSOMA         ] Epoch  2/3 | Train Loss: 3.8624 | Train Acc: 32.64% | Val Loss: 3.7121 | Val Acc: 34.44% | Time: 170.6s | LR: 8.480e-04
+  [MSOMA         ] Epoch  3/3 | Train Loss: 3.8498 | Train Acc: 32.90% | Val Loss: 3.6870 | Val Acc: 34.69% | Time: 160.7s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml; uploading output.log
+wandb: uploading wandb-summary.json; uploading output.log
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▅█
+wandb:             lr ██▁
+wandb:         time_s █▂▁
+wandb: train/accuracy ▁▆█
+wandb:     train/loss █▄▁
+wandb:   val/accuracy ▁▄█
+wandb:       val/loss █▅▁
+wandb: val/perplexity █▅▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 3
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 160.66391
+wandb:      train/accuracy 32.90287
+wandb:          train/loss 3.84978
+wandb:        val/accuracy 34.69496
+wandb:            val/loss 3.68697
+wandb:      val/perplexity 39.92351
+wandb: 
+wandb: 🚀 View run MSOMA_seed0 at: https://wandb.ai/dcll-iiitd/CPT_Pythia-msoma-rho/runs/b4o48aro
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia-msoma-rho
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261014_165406-b4o48aro/logs
+
+  [Single CSV Saved]: /home/anant/atlas_opt/msoma_rho_pythia/results/pythia70m_msoma_rho0.01_logs.csv
+  [Unified Comparison Plot Saved]: /home/anant/atlas_opt/msoma_rho_pythia/results/pythia70m_msoma_rho0.01_seed0_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_msoma_rho0.01             | Opt: msoma          | Loss: 3.8498 | Perplexity    : 39.92 | Time: 555.2s
+
+Detailed master summary saved to /home/anant/atlas_opt/msoma_rho_pythia/results/all_experiments_summary.csv
+================================================================================
+

@@ -1,0 +1,83 @@
+
+### 2026-10-13 08:39:58 GPU 2: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/nanogpt_v2.yaml -o sam -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['sam'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: SAM | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run a3upsfqz
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_084008-a3upsfqz
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run SAM_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/a3upsfqz
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [sam] for 15 epochs...
+  [SAM           ] Epoch  1/15 | Train Loss: 3.8018 | Train Acc: 33.84% | Val Loss: 3.5552 | Val Acc: 37.16% | Time: 505.1s | LR: 3.000e-01
+  [SAM           ] Epoch  2/15 | Train Loss: 3.6603 | Train Acc: 35.21% | Val Loss: 3.4542 | Val Acc: 37.79% | Time: 457.9s | LR: 3.000e-01
+  [SAM           ] Epoch  3/15 | Train Loss: 3.6172 | Train Acc: 35.30% | Val Loss: 3.3397 | Val Acc: 38.39% | Time: 455.3s | LR: 3.000e-01
+  [SAM           ] Epoch  4/15 | Train Loss: 3.4583 | Train Acc: 36.96% | Val Loss: 3.3094 | Val Acc: 38.75% | Time: 458.2s | LR: 3.000e-01
+  [SAM           ] Epoch  5/15 | Train Loss: 3.4258 | Train Acc: 37.35% | Val Loss: 3.3075 | Val Acc: 38.72% | Time: 460.3s | LR: 3.000e-01
+  [SAM           ] Epoch  6/15 | Train Loss: 3.4198 | Train Acc: 37.37% | Val Loss: 3.2780 | Val Acc: 39.03% | Time: 454.6s | LR: 3.000e-01
+  [SAM           ] Epoch  7/15 | Train Loss: 3.4194 | Train Acc: 37.40% | Val Loss: 3.2780 | Val Acc: 39.02% | Time: 460.5s | LR: 3.000e-01
+  [SAM           ] Epoch  8/15 | Train Loss: 3.3756 | Train Acc: 37.92% | Val Loss: 3.2817 | Val Acc: 39.03% | Time: 459.9s | LR: 3.000e-01
+  [SAM           ] Epoch  9/15 | Train Loss: 3.3960 | Train Acc: 37.62% | Val Loss: 3.2748 | Val Acc: 39.06% | Time: 460.1s | LR: 3.000e-01
+  [SAM           ] Epoch 10/15 | Train Loss: 3.3641 | Train Acc: 38.01% | Val Loss: 3.2677 | Val Acc: 39.16% | Time: 460.7s | LR: 3.000e-01
+  [SAM           ] Epoch 11/15 | Train Loss: 3.3519 | Train Acc: 38.12% | Val Loss: 3.2658 | Val Acc: 39.12% | Time: 459.4s | LR: 3.000e-01
+  [SAM           ] Epoch 12/15 | Train Loss: 3.3542 | Train Acc: 38.11% | Val Loss: 3.2789 | Val Acc: 38.89% | Time: 460.9s | LR: 3.000e-01
+  [SAM           ] Epoch 13/15 | Train Loss: 3.3447 | Train Acc: 38.24% | Val Loss: 3.2553 | Val Acc: 39.30% | Time: 458.9s | LR: 2.000e-01
+  [SAM           ] Epoch 14/15 | Train Loss: 3.3420 | Train Acc: 38.26% | Val Loss: 3.2510 | Val Acc: 39.34% | Time: 461.1s | LR: 1.000e-01
+  [SAM           ] Epoch 15/15 | Train Loss: 3.3562 | Train Acc: 38.11% | Val Loss: 3.2488 | Val Acc: 39.37% | Time: 460.1s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▁▁▁▂▁▂▂▂▂▂▂▂▂▂
+wandb: train/accuracy ▁▃▃▆▇▇▇▇▇██████
+wandb:     train/loss █▆▅▃▂▂▂▂▂▁▁▁▁▁▁
+wandb:   val/accuracy ▁▃▅▆▆▇▇▇▇▇▇▆███
+wandb:       val/loss █▆▃▂▂▂▂▂▂▁▁▂▁▁▁
+wandb: val/perplexity █▅▃▂▂▂▂▂▂▁▁▂▁▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 460.0801
+wandb:      train/accuracy 38.11431
+wandb:          train/loss 3.35623
+wandb:        val/accuracy 39.3657
+wandb:            val/loss 3.24876
+wandb:      val/perplexity 25.75848
+wandb: 
+wandb: 🚀 View run SAM_seed44 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/a3upsfqz
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_084008-a3upsfqz/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: sam            | Loss: 3.3562 | Perplexity    : 25.76 | Time: 6933.0s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

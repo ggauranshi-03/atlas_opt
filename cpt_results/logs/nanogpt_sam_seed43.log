@@ -1,0 +1,91 @@
+
+### 2026-10-13 08:29:38 GPU 5: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/nanogpt_v2.yaml -o sam -e 15 -s 43 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['sam'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: SAM | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run wtjhvr6b
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_082947-wtjhvr6b
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run SAM_seed43
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/wtjhvr6b
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [sam] for 15 epochs...
+  [SAM           ] Epoch  1/15 | Train Loss: 3.8143 | Train Acc: 33.80% | Val Loss: 3.5239 | Val Acc: 36.76% | Time: 520.1s | LR: 3.000e-01
+  [SAM           ] Epoch  2/15 | Train Loss: 3.7952 | Train Acc: 33.49% | Val Loss: 3.4534 | Val Acc: 37.77% | Time: 448.6s | LR: 3.000e-01
+  [SAM           ] Epoch  3/15 | Train Loss: 3.5544 | Train Acc: 36.06% | Val Loss: 3.3318 | Val Acc: 38.76% | Time: 460.7s | LR: 3.000e-01
+  [SAM           ] Epoch  4/15 | Train Loss: 3.4428 | Train Acc: 37.15% | Val Loss: 3.2992 | Val Acc: 38.86% | Time: 443.4s | LR: 3.000e-01
+  [SAM           ] Epoch  5/15 | Train Loss: 3.4344 | Train Acc: 37.19% | Val Loss: 3.3136 | Val Acc: 38.70% | Time: 440.3s | LR: 3.000e-01
+  [SAM           ] Epoch  6/15 | Train Loss: 3.4097 | Train Acc: 37.54% | Val Loss: 3.2914 | Val Acc: 38.92% | Time: 449.8s | LR: 3.000e-01
+  [SAM           ] Epoch  7/15 | Train Loss: 3.4120 | Train Acc: 37.43% | Val Loss: 3.2738 | Val Acc: 39.11% | Time: 460.6s | LR: 3.000e-01
+  [SAM           ] Epoch  8/15 | Train Loss: 3.3725 | Train Acc: 37.90% | Val Loss: 3.2814 | Val Acc: 39.02% | Time: 460.4s | LR: 3.000e-01
+  [SAM           ] Epoch  9/15 | Train Loss: 3.3783 | Train Acc: 37.85% | Val Loss: 3.2734 | Val Acc: 39.14% | Time: 459.4s | LR: 3.000e-01
+  [SAM           ] Epoch 10/15 | Train Loss: 3.3645 | Train Acc: 37.99% | Val Loss: 3.2731 | Val Acc: 39.08% | Time: 460.8s | LR: 3.000e-01
+  [SAM           ] Epoch 11/15 | Train Loss: 3.3491 | Train Acc: 38.14% | Val Loss: 3.2793 | Val Acc: 38.91% | Time: 454.1s | LR: 3.000e-01
+'(MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)')))"), '(Request ID: dea4c153-7873-4229-a7d1-90a25e8cdb86)')' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet
+Retrying in 1s [Retry 1/5].
+'(MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)')))"), '(Request ID: ec5550f2-b4a4-4814-bdd9-ad83c9a4d66e)')' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet
+Retrying in 2s [Retry 2/5].
+'(MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)')))"), '(Request ID: 5cf430f6-c148-44cb-a3a5-8b1d22604c3a)')' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet
+Retrying in 4s [Retry 3/5].
+'(MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)')))"), '(Request ID: f52086a3-3d7b-491e-9ff7-5bd1e52f28bc)')' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet
+Retrying in 8s [Retry 4/5].
+  [SAM           ] Epoch 12/15 | Train Loss: 3.3607 | Train Acc: 38.02% | Val Loss: 3.2658 | Val Acc: 39.08% | Time: 451.9s | LR: 3.000e-01
+  [SAM           ] Epoch 13/15 | Train Loss: 3.3433 | Train Acc: 38.25% | Val Loss: 3.2546 | Val Acc: 39.32% | Time: 432.1s | LR: 2.000e-01
+  [SAM           ] Epoch 14/15 | Train Loss: 3.3378 | Train Acc: 38.30% | Val Loss: 3.2512 | Val Acc: 39.33% | Time: 460.0s | LR: 1.000e-01
+  [SAM           ] Epoch 15/15 | Train Loss: 3.3642 | Train Acc: 38.02% | Val Loss: 3.2483 | Val Acc: 39.38% | Time: 462.6s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 14-14, summary, console lines 30-30
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▂▃▂▂▂▃▃▃▃▃▃▁▃▃
+wandb: train/accuracy ▁▁▅▆▆▇▇▇▇██████
+wandb:     train/loss ██▄▃▂▂▂▂▂▁▁▁▁▁▁
+wandb:   val/accuracy ▁▄▆▇▆▇▇▇▇▇▇▇███
+wandb:       val/loss █▆▃▂▃▂▂▂▂▂▂▁▁▁▁
+wandb: val/perplexity █▆▃▂▂▂▂▂▂▂▂▁▁▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 462.60782
+wandb:      train/accuracy 38.01547
+wandb:          train/loss 3.36421
+wandb:        val/accuracy 39.38209
+wandb:            val/loss 3.2483
+wandb:      val/perplexity 25.74642
+wandb: 
+wandb: 🚀 View run SAM_seed43 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/wtjhvr6b
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_082947-wtjhvr6b/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed43_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: sam            | Loss: 3.3642 | Perplexity    : 25.75 | Time: 6864.6s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

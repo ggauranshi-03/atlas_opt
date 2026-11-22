@@ -1,0 +1,72 @@
+
+### 2026-10-15 14:56:18 GPU 6: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned_extra/cifar10_v2_extra.yaml -o msam -e 7 -s 43 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['msam'] across 1 configs <<<
+
+
+######################################################################
+# Config: cifar10_v2 | Optimizer: MSAM | Epochs: 7
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run eyjtgoe8
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261015_145627-eyjtgoe8
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run MSAM_seed43
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_CNN
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_CNN/runs/eyjtgoe8
+  Instantiating Airbench CNN (num_classes=10)...
+  Loading CIFAR-10 vision dataset...
+  CIFAR-10 Train: 45,000 | Val (held-out from train): 5,000
+
+  Starting training [cifar10_v2] with optimizer [msam] for 7 epochs...
+  [MSAM          ] Epoch  1/7 | Train Loss: 1.6282 | Train Acc: 40.47% | Val Loss: 1.7359 | Val Acc: 45.48% | Time: 22.5s | LR: 3.000e-01
+  [MSAM          ] Epoch  2/7 | Train Loss: 1.1652 | Train Acc: 58.49% | Val Loss: 1.3789 | Val Acc: 55.54% | Time: 23.1s | LR: 3.000e-01
+  [MSAM          ] Epoch  3/7 | Train Loss: 0.8984 | Train Acc: 68.30% | Val Loss: 0.9380 | Val Acc: 68.62% | Time: 23.4s | LR: 3.000e-01
+  [MSAM          ] Epoch  4/7 | Train Loss: 0.7394 | Train Acc: 74.16% | Val Loss: 0.8844 | Val Acc: 71.16% | Time: 20.6s | LR: 3.000e-01
+  [MSAM          ] Epoch  5/7 | Train Loss: 0.6470 | Train Acc: 77.55% | Val Loss: 0.9562 | Val Acc: 67.84% | Time: 22.2s | LR: 3.000e-01
+  [MSAM          ] Epoch  6/7 | Train Loss: 0.5775 | Train Acc: 80.16% | Val Loss: 0.7203 | Val Acc: 76.26% | Time: 21.4s | LR: 2.143e-01
+  [MSAM          ] Epoch  7/7 | Train Loss: 0.4653 | Train Acc: 84.28% | Val Loss: 0.4611 | Val Acc: 84.70% | Time: 21.9s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading config.yaml
+wandb: uploading history steps 6-6, summary, console lines 11-11
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▃▅▆▇█
+wandb:             lr █████▆▁
+wandb:         time_s ▆▇█▁▅▃▄
+wandb: train/accuracy ▁▄▅▆▇▇█
+wandb:     train/loss █▅▄▃▂▂▁
+wandb:   val/accuracy ▁▃▅▆▅▆█
+wandb:       val/loss █▆▄▃▄▂▁
+wandb: val/perplexity ▁▁▁▁▁▁▁
+wandb: 
+wandb: Run summary:
+wandb:          epoch 7
+wandb:             lr 0
+wandb:         time_s 21.86661
+wandb: train/accuracy 84.284
+wandb:     train/loss 0.46526
+wandb:   val/accuracy 84.7
+wandb:       val/loss 0.46111
+wandb: val/perplexity 0
+wandb: 
+wandb: 🚀 View run MSAM_seed43 at: https://wandb.ai/dcll-iiitd/CPT_CNN/runs/eyjtgoe8
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_CNN
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261015_145627-eyjtgoe8/logs
+
+  [Single CSV Saved]: cpt_results/cifar10_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/cifar10_v2_seed43_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  cifar10_v2                          | Opt: msam           | Loss: 0.4653 | Val Acc (%)   : 84.70 | Time: 155.1s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

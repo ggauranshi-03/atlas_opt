@@ -1,0 +1,84 @@
+
+### 2026-10-13 15:30:10 GPU 0: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/nanogpt_v2.yaml -o msoma -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['msoma'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: MSOMA | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 0vq8e7uo
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_153018-0vq8e7uo
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run MSOMA_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/0vq8e7uo
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [msoma] for 15 epochs...
+  [MSOMA         ] Epoch  1/15 | Train Loss: 3.4712 | Train Acc: 36.64% | Val Loss: 3.2882 | Val Acc: 38.95% | Time: 304.6s | LR: 4.240e-03
+  [MSOMA         ] Epoch  2/15 | Train Loss: 3.3707 | Train Acc: 37.94% | Val Loss: 3.2662 | Val Acc: 39.15% | Time: 271.4s | LR: 4.240e-03
+  [MSOMA         ] Epoch  3/15 | Train Loss: 3.3583 | Train Acc: 38.10% | Val Loss: 3.2553 | Val Acc: 39.25% | Time: 270.6s | LR: 4.240e-03
+  [MSOMA         ] Epoch  4/15 | Train Loss: 3.3484 | Train Acc: 38.19% | Val Loss: 3.2478 | Val Acc: 39.35% | Time: 266.3s | LR: 4.240e-03
+  [MSOMA         ] Epoch  5/15 | Train Loss: 3.3530 | Train Acc: 38.11% | Val Loss: 3.2430 | Val Acc: 39.41% | Time: 233.9s | LR: 4.240e-03
+  [MSOMA         ] Epoch  6/15 | Train Loss: 3.3536 | Train Acc: 38.07% | Val Loss: 3.2369 | Val Acc: 39.45% | Time: 270.6s | LR: 4.240e-03
+  [MSOMA         ] Epoch  7/15 | Train Loss: 3.3297 | Train Acc: 38.32% | Val Loss: 3.2329 | Val Acc: 39.54% | Time: 272.0s | LR: 4.240e-03
+  [MSOMA         ] Epoch  8/15 | Train Loss: 3.3209 | Train Acc: 38.47% | Val Loss: 3.2301 | Val Acc: 39.56% | Time: 274.9s | LR: 4.240e-03
+  [MSOMA         ] Epoch  9/15 | Train Loss: 3.3321 | Train Acc: 38.32% | Val Loss: 3.2266 | Val Acc: 39.56% | Time: 266.8s | LR: 4.240e-03
+  [MSOMA         ] Epoch 10/15 | Train Loss: 3.3091 | Train Acc: 38.58% | Val Loss: 3.2233 | Val Acc: 39.58% | Time: 261.6s | LR: 4.240e-03
+  [MSOMA         ] Epoch 11/15 | Train Loss: 3.2940 | Train Acc: 38.72% | Val Loss: 3.2227 | Val Acc: 39.62% | Time: 271.0s | LR: 4.240e-03
+  [MSOMA         ] Epoch 12/15 | Train Loss: 3.2991 | Train Acc: 38.67% | Val Loss: 3.2201 | Val Acc: 39.66% | Time: 273.1s | LR: 4.240e-03
+  [MSOMA         ] Epoch 13/15 | Train Loss: 3.2926 | Train Acc: 38.77% | Val Loss: 3.2115 | Val Acc: 39.73% | Time: 255.9s | LR: 2.827e-03
+  [MSOMA         ] Epoch 14/15 | Train Loss: 3.2871 | Train Acc: 38.81% | Val Loss: 3.2004 | Val Acc: 39.87% | Time: 267.6s | LR: 1.413e-03
+  [MSOMA         ] Epoch 15/15 | Train Loss: 3.2982 | Train Acc: 38.69% | Val Loss: 3.1949 | Val Acc: 39.97% | Time: 270.4s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading history steps 14-14, summary, console lines 22-22; uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: uploading data
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▅▅▄▁▅▅▅▄▄▅▅▃▄▅
+wandb: train/accuracy ▁▅▆▆▆▆▆▇▆▇█████
+wandb:     train/loss █▄▄▃▄▄▃▂▃▂▁▁▁▁▁
+wandb:   val/accuracy ▁▂▃▄▄▄▅▅▅▅▆▆▆▇█
+wandb:       val/loss █▆▆▅▅▄▄▄▃▃▃▃▂▁▁
+wandb: val/perplexity █▆▅▅▅▄▄▄▃▃▃▃▂▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 270.4097
+wandb:      train/accuracy 38.68631
+wandb:          train/loss 3.29819
+wandb:        val/accuracy 39.96869
+wandb:            val/loss 3.19485
+wandb:      val/perplexity 24.40662
+wandb: 
+wandb: 🚀 View run MSOMA_seed44 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/0vq8e7uo
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_153018-0vq8e7uo/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: msoma          | Loss: 3.2982 | Perplexity    : 24.41 | Time: 4030.7s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

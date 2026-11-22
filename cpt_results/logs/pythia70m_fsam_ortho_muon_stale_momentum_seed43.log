@@ -1,0 +1,81 @@
+
+### 2026-10-13 02:04:17 GPU 1: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/pythia70m_v2.yaml -o fsam_ortho_muon_stale_momentum -e 14 -s 43 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['fsam_ortho_muon_stale_momentum'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: SOMA | Epochs: 14
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run fhs6j98y
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_020425-fhs6j98y
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run SOMA_seed43
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/fhs6j98y
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [fsam_ortho_muon_stale_momentum] for 14 epochs...
+  [SOMA          ] Epoch  1/14 | Train Loss: 3.6981 | Train Acc: 34.61% | Val Loss: 3.6926 | Val Acc: 34.48% | Time: 365.6s | LR: 8.480e-04
+  [SOMA          ] Epoch  2/14 | Train Loss: 3.6639 | Train Acc: 34.86% | Val Loss: 3.6707 | Val Acc: 34.74% | Time: 297.5s | LR: 8.480e-04
+  [SOMA          ] Epoch  3/14 | Train Loss: 3.6518 | Train Acc: 35.03% | Val Loss: 3.6551 | Val Acc: 34.87% | Time: 298.0s | LR: 8.480e-04
+  [SOMA          ] Epoch  4/14 | Train Loss: 3.6375 | Train Acc: 35.12% | Val Loss: 3.6515 | Val Acc: 34.95% | Time: 298.5s | LR: 8.480e-04
+  [SOMA          ] Epoch  5/14 | Train Loss: 3.6514 | Train Acc: 34.91% | Val Loss: 3.6410 | Val Acc: 35.02% | Time: 298.2s | LR: 8.480e-04
+  [SOMA          ] Epoch  6/14 | Train Loss: 3.6417 | Train Acc: 35.07% | Val Loss: 3.6354 | Val Acc: 35.14% | Time: 298.1s | LR: 8.480e-04
+  [SOMA          ] Epoch  7/14 | Train Loss: 3.6297 | Train Acc: 35.15% | Val Loss: 3.6308 | Val Acc: 35.14% | Time: 297.4s | LR: 8.480e-04
+  [SOMA          ] Epoch  8/14 | Train Loss: 3.6060 | Train Acc: 35.40% | Val Loss: 3.6286 | Val Acc: 35.17% | Time: 297.8s | LR: 8.480e-04
+  [SOMA          ] Epoch  9/14 | Train Loss: 3.6117 | Train Acc: 35.35% | Val Loss: 3.6253 | Val Acc: 35.16% | Time: 267.7s | LR: 8.480e-04
+  [SOMA          ] Epoch 10/14 | Train Loss: 3.6047 | Train Acc: 35.42% | Val Loss: 3.6289 | Val Acc: 35.18% | Time: 287.3s | LR: 8.480e-04
+  [SOMA          ] Epoch 11/14 | Train Loss: 3.5912 | Train Acc: 35.55% | Val Loss: 3.6179 | Val Acc: 35.28% | Time: 294.2s | LR: 8.480e-04
+  [SOMA          ] Epoch 12/14 | Train Loss: 3.6009 | Train Acc: 35.46% | Val Loss: 3.6079 | Val Acc: 35.36% | Time: 274.7s | LR: 6.057e-04
+  [SOMA          ] Epoch 13/14 | Train Loss: 3.5749 | Train Acc: 35.78% | Val Loss: 3.5900 | Val Acc: 35.57% | Time: 298.2s | LR: 3.029e-04
+  [SOMA          ] Epoch 14/14 | Train Loss: 3.5613 | Train Acc: 35.91% | Val Loss: 3.5774 | Val Acc: 35.76% | Time: 298.9s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading config.yaml; uploading output.log
+wandb: uploading wandb-summary.json; uploading output.log
+wandb: uploading history steps 13-13, summary, console lines 19-19
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▃▁
+wandb:         time_s █▃▃▃▃▃▃▃▁▂▃▁▃▃
+wandb: train/accuracy ▁▂▃▄▃▃▄▅▅▅▆▆▇█
+wandb:     train/loss █▆▆▅▆▅▄▃▄▃▃▃▂▁
+wandb:   val/accuracy ▁▂▃▄▄▅▅▅▅▅▅▆▇█
+wandb:       val/loss █▇▆▆▅▅▄▄▄▄▃▃▂▁
+wandb: val/perplexity █▇▆▅▅▄▄▄▄▄▃▃▂▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 298.88551
+wandb:      train/accuracy 35.90605
+wandb:          train/loss 3.56127
+wandb:        val/accuracy 35.76394
+wandb:            val/loss 3.57739
+wandb:      val/perplexity 35.7799
+wandb: 
+wandb: 🚀 View run SOMA_seed43 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/fhs6j98y
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_020425-fhs6j98y/logs
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed43_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_v2                        | Opt: fsam_ortho_muon_stale_momentum | Loss: 3.5613 | Perplexity    : 35.78 | Time: 4171.9s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+
