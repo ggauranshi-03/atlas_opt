@@ -21,8 +21,8 @@ parameter_routing:
 optimizers:
   adam:
     optimizer: adam
-    lr: 0.0006
-    weight_decay: 0.1
+    lr: 0.000424
+    weight_decay: 0.0
   sgd:
     optimizer: sgd
     lr: 0.3
@@ -31,10 +31,10 @@ optimizers:
     weight_decay: 0.0
   muon:
     optimizer: muon
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
   sam:
     optimizer: sam
@@ -58,10 +58,10 @@ optimizers:
     rho_vector: 0.000948683
   muon_sam:
     optimizer: muon_sam
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.01
     rho_vector: 0.01
@@ -70,10 +70,10 @@ optimizers:
     fsam_sigma: 1.0
   fsam_ortho_muon:
     optimizer: fsam_ortho_muon
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.01
     rho_vector: 0.01
@@ -82,10 +82,10 @@ optimizers:
     fsam_sigma: 1.0
   fsam_ortho_muon_stale_momentum:
     optimizer: fsam_ortho_muon_stale_momentum
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.0003
     rho_vector: 0.0003
@@ -94,10 +94,10 @@ optimizers:
     fsam_sigma: 1.0
   randsam_muon:
     optimizer: randsam_muon
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.01
     rho_vector: 0.01
@@ -106,10 +106,10 @@ optimizers:
     fsam_sigma: 1.0
   soma_prens5:
     optimizer: soma_prens5
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.003
     fsam_lambda: 0.9
@@ -117,10 +117,10 @@ optimizers:
     rho_vector: 0.003
   op_soma_postns5:
     optimizer: op_soma_postns5
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.003
     fsam_lambda: 0.9
@@ -128,10 +128,10 @@ optimizers:
     rho_vector: 0.003
   msoma:
     optimizer: msoma
-    lr: 0.006
-    momentum: 0.95
-    weight_decay: 0.0
-    adam_lr: 0.00024
+    lr: 0.00424
+    momentum: 0.9
+    weight_decay: 0.01
+    adam_lr: 0.00048
     adam_weight_decay: 0.1
     rho: 0.01
     rho_vector: 0.01

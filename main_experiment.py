@@ -129,7 +129,7 @@ def run_config_benchmark(config_path, optimizers=None, epochs_override=None, see
                           "fsam_ortho_muon_stale", "fsam_ortho_muon_stale_momentum",
                           "fsam_frob_muon_stale", "fsam_frob_muon_stale_momentum",
                           "muon_sam_gfrob", "fsam_gfrob_muon_stale", "fsam_gfrob_muon_stale_momentum", "randsam_muon",
-                          "soma_prens5", "op_soma_postns5", "msoma"]:
+                          "soma_prens5", "op_soma_postns5", "msoma", "op_soma_postns5_frob"]:
             # Atlas/atlas_raw/atlas_random used to get their hyperparameters from an inline
             # tune_atlas_hyperparameters() auto-tuner here -- every other method in this elif (and
             # muon itself) instead reads a fixed value chosen offline by tools/tune.py's lr-inherit +
