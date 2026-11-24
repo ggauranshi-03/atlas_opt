@@ -153,13 +153,18 @@ def variant_key(spec, mode):
     return spec.name if mode is None else f"{spec.name}@{mode}"
 
 
+STATE_BUFFERS = ("momentum", "adam_m", "adam_v", "friendly")
+
+
 class OptimizerState:
-    def __init__(self, Ws):
-        zeros = [torch.zeros_like(w) for w in Ws]
-        self.momentum = [z.clone() for z in zeros]
-        self.adam_m = [z.clone() for z in zeros]
-        self.adam_v = [z.clone() for z in zeros]
-        self.friendly = [z.clone() for z in zeros]
+    """Per-seed optimizer state. `buffers` names the zero-initialized buffers to allocate (see
+    Engine.state_buffers); buffers a variant never reads stay None instead of holding dead zeros.
+    The default (None) allocates all of them, for callers that build a state without an Engine."""
+
+    def __init__(self, Ws, buffers=None):
+        buffers = STATE_BUFFERS if buffers is None else buffers
+        for name in STATE_BUFFERS:
+            setattr(self, name, [torch.zeros_like(w) for w in Ws] if name in buffers else None)
         self.last_update = None
         self.last_outer = None
         self.cos_pert_grad = None
@@ -168,8 +173,8 @@ class OptimizerState:
 
     def reset_seeds(self, mask):
         for group in (self.momentum, self.adam_m, self.adam_v, self.friendly,
-                      self.last_update or [], self.last_outer or []):
-            for tensor in group:
+                      self.last_update, self.last_outer):
+            for tensor in group or []:
                 tensor[mask] = 0.0
 
 
@@ -193,6 +198,29 @@ class Engine:
         self.weight_decay = float(optim.get("weight_decay", 0.0))
         self.clip_threshold = None if clip_reference is None else float(optim.get("clip_factor", 1.0)) * clip_reference
         self.direction_generator = direction_generator
+        # Only these variants read the previous outer update O_{t-1}; storing it for every Muon
+        # variant kept one dead parameter-sized copy alive per step.
+        self.keeps_last_update = spec.source == "stale_update" or spec.geometry == "op_soma_post"
+        self.keeps_last_outer = spec.source in ("stale_grad", "stale_friendly", "stale_momentum_friendly",
+                                                "op_soma_pre")
+
+    # ------------------------------------------------------------------ state
+    def state_buffers(self):
+        """The zero-initialized OptimizerState buffers this variant actually reads or writes."""
+        outer, source = self.spec.outer, self.spec.source
+        needed = set()
+        if (outer in ("muon", "nsgdm") or (outer == "sgd" and self.sgd_beta)
+                or source in ("stale_momentum", "momusam", "momentum_lookahead",
+                              "stale_momentum_friendly", "op_soma_pre")):
+            needed.add("momentum")
+        if outer == "adam":
+            needed.update(("adam_m", "adam_v"))
+        if source in ("friendly", "stale_friendly"):
+            needed.add("friendly")
+        return needed
+
+    def new_state(self, Ws):
+        return OptimizerState(Ws, self.state_buffers())
 
     # ------------------------------------------------------------------ perturbation
     def _geometry(self, directions, state=None):
@@ -228,7 +256,11 @@ class Engine:
         return eps
 
     def _directions(self, Ws, state, clean):
-        """Return (directions, extra oracle calls). `clean` evaluates the oracle at W_t."""
+        """Return (directions, extra oracle calls). `clean` evaluates the oracle at W_t.
+
+        Stale sources return the stored state tensors themselves, not copies: every _geometry
+        branch builds eps as new tensors and never writes to its input, and the state buffers
+        are only modified after eps exists, so a defensive clone here was a dead copy."""
         source, t = self.spec.source, state.t
         if source == "grad":
             return clean(), 1
@@ -241,19 +273,19 @@ class Engine:
             return [torch.randn(w.shape, generator=self.direction_generator, dtype=w.dtype) for w in Ws], 0
         if source == "stale_update":
             if state.last_update is not None:
-                return [u.clone() for u in state.last_update], 0
+                return state.last_update, 0
             return [newton_schulz5(g, self.ns_steps) for g in clean()], 1
         if source == "stale_grad":
             if state.last_outer is not None:
-                return [g.clone() for g in state.last_outer], 0
+                return state.last_outer, 0
             return clean(), 1
         if source == "stale_momentum":
             if t > 0:
-                return [v.clone() for v in state.momentum], 0
+                return state.momentum, 0
             return clean(), 1
         if source == "momusam":
             # M_0 = 0 -> delta_1 = 0 (zero-norm convention: 0/||0|| = 0, handled by the 1e-12 guard).
-            return [v.clone() for v in state.momentum], 0
+            return state.momentum, 0
         if source == "momentum_lookahead":
             # Momentum-SAM (Becker et al. 2024): perturbs by SUBTRACTING the momentum
             # direction (w~ = w - rho*v/||v||, a descent-direction lookahead/extrapolation),
@@ -285,7 +317,7 @@ class Engine:
     def _outer(self, Ws, grads, state, lr):
         outer, updates = self.spec.outer, []
         if outer == "sgd":
-            for w, g, v in zip(Ws, grads, state.momentum):
+            for w, g, v in zip(Ws, grads, state.momentum or [None] * len(Ws)):
                 step = g
                 if self.sgd_beta:
                     v.mul_(self.sgd_beta).add_(g)
@@ -314,7 +346,8 @@ class Engine:
         elif outer in ("muon", "nsgdm"):
             for w, g, v in zip(Ws, grads, state.momentum):
                 v.mul_(self.beta).add_(g)
-                nesterov = g + self.beta * v if self.spec.nesterov else v.clone()
+                # NS5 / the NSGDM rescale never write to their input, so the bare buffer needs no copy.
+                nesterov = g + self.beta * v if self.spec.nesterov else v
                 if outer == "muon":
                     step = newton_schulz5(nesterov, self.ns_steps)
                 else:
@@ -325,7 +358,9 @@ class Engine:
                 scale = math.sqrt(max(1.0, rows / cols)) if self.spec.shape_scale else 1.0
                 w.sub_(lr * scale * step)
                 updates.append(step)
-            state.last_update = [u.clone() for u in updates]
+            # `updates` are fresh NS5/rescale outputs nothing else writes to, so keep them without
+            # a copy -- and only for the variants that read O_{t-1} next step.
+            state.last_update = updates if self.keeps_last_update else None
         else:
             raise ValueError(f"Unknown outer optimizer: {outer}")
         return updates
@@ -367,9 +402,11 @@ class Engine:
             # from, which is trivially ~-1 for MSAM/MSOMA otherwise). NaN wherever this outer
             # never touches state.momentum (adam, or sgd/muon with zero momentum) -- no
             # momentum trajectory exists there to compare against.
-            state.cos_pert_momentum = total_cosine(eps, state.momentum)
-        if self.spec.source in ("stale_grad", "stale_friendly", "stale_momentum_friendly", "op_soma_pre"):
-            state.last_outer = [g.clone() for g in grads]
+            if state.momentum is not None:
+                state.cos_pert_momentum = total_cosine(eps, state.momentum)
+        if self.keeps_last_outer:
+            # `grads` is a fresh autograd result that no outer optimizer writes to in place.
+            state.last_outer = list(grads)
         if self.spec.source == "stale_friendly":
             for m, g in zip(state.friendly, grads):
                 m.mul_(self.lam).add_(g, alpha=1.0 - self.lam)

@@ -3,7 +3,7 @@ import math
 
 import torch
 
-from .algorithms import Engine, OptimizerState, variant_key, variant_label
+from .algorithms import Engine, variant_key, variant_label
 from .linalg import effective_rank, frob, project_spectral_ball, spectral_norm, total_frob
 from .noise import Oracle
 from .objective import (balancedness, end_to_end, excess_risk, full_gradient, full_objective,
@@ -68,7 +68,7 @@ def run_variant(spec, mode, alpha, rho, lr, problem, cfg, seeds=None, seed_offse
     oracle = Oracle(problem, cfg["noise"], S, alpha, noise_generator, dtype)
     clip_reference = total_frob(full_gradient(Ws, problem))[0].item()
     engine = Engine(spec, mode, rho, cfg, clip_reference, direction_generator)
-    state = OptimizerState(Ws)
+    state = engine.new_state(Ws)   # allocates only the buffers this variant uses
 
     F0 = full_objective(Ws, problem)
     threshold = divergence_factor * max(F0.max().item(), problem.F_star, 1e-12)
