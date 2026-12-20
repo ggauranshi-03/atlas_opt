@@ -1,0 +1,84 @@
+
+### 2026-10-13 15:21:44 GPU 1: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/nanogpt_v2.yaml -o soma_prens5 -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['soma_prens5'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: OP-SOMA-PreNS5 | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run mmbib8l0
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_152152-mmbib8l0
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run OP-SOMA-PreNS5_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/mmbib8l0
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [soma_prens5] for 15 epochs...
+  [OP-SOMA-PreNS5] Epoch  1/15 | Train Loss: 3.4788 | Train Acc: 36.66% | Val Loss: 3.2971 | Val Acc: 38.88% | Time: 333.5s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  2/15 | Train Loss: 3.3790 | Train Acc: 37.87% | Val Loss: 3.2753 | Val Acc: 39.10% | Time: 282.1s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  3/15 | Train Loss: 3.3653 | Train Acc: 38.03% | Val Loss: 3.2618 | Val Acc: 39.21% | Time: 281.4s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  4/15 | Train Loss: 3.3539 | Train Acc: 38.15% | Val Loss: 3.2513 | Val Acc: 39.31% | Time: 271.1s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  5/15 | Train Loss: 3.3575 | Train Acc: 38.07% | Val Loss: 3.2466 | Val Acc: 39.38% | Time: 266.6s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  6/15 | Train Loss: 3.3579 | Train Acc: 38.02% | Val Loss: 3.2401 | Val Acc: 39.43% | Time: 282.0s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  7/15 | Train Loss: 3.3336 | Train Acc: 38.29% | Val Loss: 3.2373 | Val Acc: 39.46% | Time: 274.8s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  8/15 | Train Loss: 3.3251 | Train Acc: 38.43% | Val Loss: 3.2311 | Val Acc: 39.54% | Time: 281.5s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch  9/15 | Train Loss: 3.3360 | Train Acc: 38.28% | Val Loss: 3.2275 | Val Acc: 39.53% | Time: 283.4s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch 10/15 | Train Loss: 3.3126 | Train Acc: 38.54% | Val Loss: 3.2269 | Val Acc: 39.57% | Time: 276.6s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch 11/15 | Train Loss: 3.2973 | Train Acc: 38.69% | Val Loss: 3.2236 | Val Acc: 39.60% | Time: 277.1s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch 12/15 | Train Loss: 3.3027 | Train Acc: 38.64% | Val Loss: 3.2208 | Val Acc: 39.57% | Time: 281.3s | LR: 4.240e-03
+  [OP-SOMA-PreNS5] Epoch 13/15 | Train Loss: 3.2961 | Train Acc: 38.74% | Val Loss: 3.2114 | Val Acc: 39.71% | Time: 279.1s | LR: 2.827e-03
+  [OP-SOMA-PreNS5] Epoch 14/15 | Train Loss: 3.2899 | Train Acc: 38.79% | Val Loss: 3.2015 | Val Acc: 39.85% | Time: 280.6s | LR: 1.413e-03
+  [OP-SOMA-PreNS5] Epoch 15/15 | Train Loss: 3.3003 | Train Acc: 38.67% | Val Loss: 3.1960 | Val Acc: 39.95% | Time: 268.9s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 14-14, summary, console lines 22-22
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▃▃▁▁▃▂▃▃▂▂▃▂▂▁
+wandb: train/accuracy ▁▅▆▆▆▅▆▇▆▇█████
+wandb:     train/loss █▄▄▃▄▄▃▂▃▂▁▁▁▁▁
+wandb:   val/accuracy ▁▂▃▄▄▅▅▅▅▆▆▆▆▇█
+wandb:       val/loss █▆▆▅▅▄▄▃▃▃▃▃▂▁▁
+wandb: val/perplexity █▆▅▅▄▄▄▃▃▃▃▃▂▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 268.88645
+wandb:      train/accuracy 38.67045
+wandb:          train/loss 3.30032
+wandb:        val/accuracy 39.94692
+wandb:            val/loss 3.19598
+wandb:      val/perplexity 24.43402
+wandb: 
+wandb: 🚀 View run OP-SOMA-PreNS5_seed44 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/mmbib8l0
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_152152-mmbib8l0/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: soma_prens5    | Loss: 3.3003 | Perplexity    : 24.43 | Time: 4220.0s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

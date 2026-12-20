@@ -1,0 +1,81 @@
+
+### 2026-10-13 03:14:37 GPU 2: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/pythia70m_v2.yaml -o soma_prens5 -e 14 -s 43 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['soma_prens5'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: OP-SOMA-PreNS5 | Epochs: 14
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run ya4z282x
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_031445-ya4z282x
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run OP-SOMA-PreNS5_seed43
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/ya4z282x
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [soma_prens5] for 14 epochs...
+  [OP-SOMA-PreNS5] Epoch  1/14 | Train Loss: 3.6977 | Train Acc: 34.61% | Val Loss: 3.6943 | Val Acc: 34.49% | Time: 342.8s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  2/14 | Train Loss: 3.6640 | Train Acc: 34.87% | Val Loss: 3.6704 | Val Acc: 34.75% | Time: 300.6s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  3/14 | Train Loss: 3.6513 | Train Acc: 35.03% | Val Loss: 3.6535 | Val Acc: 34.91% | Time: 301.4s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  4/14 | Train Loss: 3.6363 | Train Acc: 35.13% | Val Loss: 3.6480 | Val Acc: 34.96% | Time: 286.8s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  5/14 | Train Loss: 3.6490 | Train Acc: 34.94% | Val Loss: 3.6388 | Val Acc: 35.06% | Time: 290.1s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  6/14 | Train Loss: 3.6394 | Train Acc: 35.11% | Val Loss: 3.6300 | Val Acc: 35.17% | Time: 301.7s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  7/14 | Train Loss: 3.6264 | Train Acc: 35.21% | Val Loss: 3.6281 | Val Acc: 35.17% | Time: 301.4s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  8/14 | Train Loss: 3.6019 | Train Acc: 35.47% | Val Loss: 3.6236 | Val Acc: 35.20% | Time: 293.1s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch  9/14 | Train Loss: 3.6078 | Train Acc: 35.43% | Val Loss: 3.6225 | Val Acc: 35.23% | Time: 301.0s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch 10/14 | Train Loss: 3.6021 | Train Acc: 35.48% | Val Loss: 3.6241 | Val Acc: 35.23% | Time: 301.3s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch 11/14 | Train Loss: 3.5879 | Train Acc: 35.60% | Val Loss: 3.6201 | Val Acc: 35.26% | Time: 302.2s | LR: 8.480e-04
+  [OP-SOMA-PreNS5] Epoch 12/14 | Train Loss: 3.5992 | Train Acc: 35.48% | Val Loss: 3.6067 | Val Acc: 35.36% | Time: 302.1s | LR: 6.057e-04
+  [OP-SOMA-PreNS5] Epoch 13/14 | Train Loss: 3.5734 | Train Acc: 35.80% | Val Loss: 3.5869 | Val Acc: 35.61% | Time: 280.4s | LR: 3.029e-04
+  [OP-SOMA-PreNS5] Epoch 14/14 | Train Loss: 3.5594 | Train Acc: 35.94% | Val Loss: 3.5760 | Val Acc: 35.77% | Time: 301.0s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading config.yaml; uploading output.log; uploading wandb-summary.json
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 13-13, summary, console lines 19-19
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▃▁
+wandb:         time_s █▃▃▂▂▃▃▂▃▃▃▃▁▃
+wandb: train/accuracy ▁▂▃▄▃▄▄▆▅▆▆▆▇█
+wandb:     train/loss █▆▆▅▆▅▄▃▃▃▂▃▂▁
+wandb:   val/accuracy ▁▂▃▄▄▅▅▅▅▅▅▆▇█
+wandb:       val/loss █▇▆▅▅▄▄▄▄▄▄▃▂▁
+wandb: val/perplexity █▇▅▅▅▄▄▄▄▄▄▃▂▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 301.02103
+wandb:      train/accuracy 35.94448
+wandb:          train/loss 3.55945
+wandb:        val/accuracy 35.76541
+wandb:            val/loss 3.57596
+wandb:      val/perplexity 35.72881
+wandb: 
+wandb: 🚀 View run OP-SOMA-PreNS5_seed43 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/ya4z282x
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_031445-ya4z282x/logs
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed43_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_v2                        | Opt: soma_prens5    | Loss: 3.5594 | Perplexity    : 35.73 | Time: 4205.9s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

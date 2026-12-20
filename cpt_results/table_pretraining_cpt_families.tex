@@ -1,0 +1,43 @@
+% Continued-pretraining results (last epoch); row colour = base optimizer family. Values are hard-coded.
+% Needs in the PREAMBLE:   \usepackage{booktabs}   \usepackage{graphicx}   \usepackage{xcolor}   \usepackage{colortbl}
+\makeatletter
+\@ifundefined{rowcolor}{\PackageError{table}{Row colours need the colortbl package}{Add \string\usepackage{colortbl} (after xcolor) to the preamble.}}{}
+\makeatother
+\definecolor{adamrow}{RGB}{255,214,214}   % AdamW family (red)
+\definecolor{sgdrow}{RGB}{208,226,247}    % SGD family   (blue)
+\definecolor{muonrow}{RGB}{208,236,214}   % Muon family  (green)
+
+\begin{table*}[t]
+  \centering
+  \caption{Continued-pretraining results of the fifteen optimizers after the last epoch (FineWeb-Edu NanoGPT 15, FineWeb-Edu Pythia 14,
+  CIFAR-10 Airbench CNN 7 epochs). Row colour marks the base optimizer family: AdamW (red), SGD (blue), Muon (green). Lower is better for train loss
+  and validation perplexity (Val ppl), higher for validation accuracy (Val acc); the best validation value of each dataset is in bold.
+  Mean $\pm$ std over 3 seeds.}
+  \label{tab:pretraining}
+  \vspace{2pt}
+  \resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+  \footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{2}{c}{FineWeb-Edu NanoGPT} & \multicolumn{2}{c}{FineWeb-Edu Pythia} & \multicolumn{2}{c}{CIFAR-10 Airbench CNN} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Optimizer & Train loss & Val ppl & Train loss & Val ppl & Train loss & Val acc (\%) \\
+    \midrule
+    \rowcolor{adamrow} AdamW & 3.311{\scriptsize$\pm$0.004} & 24.60{\scriptsize$\pm$0.02} & 3.574{\scriptsize$\pm$0.003} & 36.20{\scriptsize$\pm$0.02} & 0.316{\scriptsize$\pm$0.002} & 87.87{\scriptsize$\pm$0.53} \\
+    \rowcolor{adamrow} SAW & 3.310{\scriptsize$\pm$0.004} & 24.59{\scriptsize$\pm$0.03} & 3.570{\scriptsize$\pm$0.003} & 35.96{\scriptsize$\pm$0.05} & 0.317{\scriptsize$\pm$0.008} & \textbf{87.91}{\scriptsize$\pm$0.50} \\
+    \rowcolor{adamrow} FSAW & 3.310{\scriptsize$\pm$0.004} & 24.60{\scriptsize$\pm$0.03} & 3.570{\scriptsize$\pm$0.003} & 35.95{\scriptsize$\pm$0.04} & 0.318{\scriptsize$\pm$0.004} & 87.70{\scriptsize$\pm$0.35} \\
+    \rowcolor{sgdrow} SGD & 3.361{\scriptsize$\pm$0.004} & 25.75{\scriptsize$\pm$0.02} & 3.664{\scriptsize$\pm$0.002} & 40.03{\scriptsize$\pm$0.01} & 0.461{\scriptsize$\pm$0.003} & 84.66{\scriptsize$\pm$0.40} \\
+    \rowcolor{sgdrow} SAM & 3.361{\scriptsize$\pm$0.004} & 25.75{\scriptsize$\pm$0.01} & 3.666{\scriptsize$\pm$0.002} & 40.09{\scriptsize$\pm$0.01} & 0.462{\scriptsize$\pm$0.002} & 84.72{\scriptsize$\pm$0.41} \\
+    \rowcolor{sgdrow} FSAM & 3.361{\scriptsize$\pm$0.004} & 25.76{\scriptsize$\pm$0.01} & 3.666{\scriptsize$\pm$0.002} & 40.09{\scriptsize$\pm$0.01} & 0.459{\scriptsize$\pm$0.002} & 84.73{\scriptsize$\pm$0.29} \\
+    \rowcolor{sgdrow} MSAM & 3.359{\scriptsize$\pm$0.004} & 25.71{\scriptsize$\pm$0.01} & 3.657{\scriptsize$\pm$0.002} & 39.73{\scriptsize$\pm$0.01} & 0.467{\scriptsize$\pm$0.002} & 84.03{\scriptsize$\pm$0.58} \\
+    \rowcolor{muonrow} Muon & 3.303{\scriptsize$\pm$0.004} & 24.41{\scriptsize$\pm$0.02} & 3.558{\scriptsize$\pm$0.003} & \textbf{35.72}{\scriptsize$\pm$0.03} & 0.266{\scriptsize$\pm$0.002} & 87.27{\scriptsize$\pm$0.08} \\
+    \rowcolor{muonrow} SpecSAM-Muon & 3.305{\scriptsize$\pm$0.004} & 24.55{\scriptsize$\pm$0.03} & 3.559{\scriptsize$\pm$0.003} & 35.78{\scriptsize$\pm$0.03} & 0.271{\scriptsize$\pm$0.003} & 87.63{\scriptsize$\pm$0.34} \\
+    \rowcolor{muonrow} FP-SOMA & 3.305{\scriptsize$\pm$0.004} & 24.54{\scriptsize$\pm$0.03} & 3.560{\scriptsize$\pm$0.003} & 35.79{\scriptsize$\pm$0.03} & 0.270{\scriptsize$\pm$0.001} & 87.37{\scriptsize$\pm$0.44} \\
+    \rowcolor{muonrow} SOMA & 3.303{\scriptsize$\pm$0.004} & 24.40{\scriptsize$\pm$0.01} & 3.562{\scriptsize$\pm$0.003} & 35.79{\scriptsize$\pm$0.03} & 0.269{\scriptsize$\pm$0.002} & 87.51{\scriptsize$\pm$0.27} \\
+    \rowcolor{muonrow} RandSAM-Muon & 3.303{\scriptsize$\pm$0.004} & 24.41{\scriptsize$\pm$0.02} & 3.558{\scriptsize$\pm$0.003} & 35.74{\scriptsize$\pm$0.03} & 0.266{\scriptsize$\pm$0.004} & 87.22{\scriptsize$\pm$0.07} \\
+    \rowcolor{muonrow} SOMA-PreNS5 & 3.305{\scriptsize$\pm$0.004} & 24.42{\scriptsize$\pm$0.01} & 3.560{\scriptsize$\pm$0.003} & 35.75{\scriptsize$\pm$0.03} & 0.266{\scriptsize$\pm$0.003} & 87.14{\scriptsize$\pm$0.13} \\
+    \rowcolor{muonrow} OP-SOMA-PostNS5 & 3.304{\scriptsize$\pm$0.004} & 24.41{\scriptsize$\pm$0.01} & 3.559{\scriptsize$\pm$0.003} & \textbf{35.72}{\scriptsize$\pm$0.03} & 0.266{\scriptsize$\pm$0.002} & 87.14{\scriptsize$\pm$0.05} \\
+    \rowcolor{muonrow} MSOMA & 3.303{\scriptsize$\pm$0.004} & \textbf{24.39}{\scriptsize$\pm$0.02} & 3.743{\scriptsize$\pm$0.003} & 37.41{\scriptsize$\pm$0.05} & 0.265{\scriptsize$\pm$0.002} & 87.39{\scriptsize$\pm$0.37} \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}

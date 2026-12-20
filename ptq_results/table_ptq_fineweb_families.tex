@@ -1,0 +1,40 @@
+% INT4 post-training quantization on FineWeb-Edu (continued-pretraining checkpoints, 15 optimizers); row colour = base optimizer family. Values are hard-coded.
+% Needs in the PREAMBLE:   \usepackage{booktabs}   \usepackage{graphicx}   \usepackage{xcolor}   \usepackage{colortbl}   and the paper's name macros (\muon, \soma, ...)
+\makeatletter
+\@ifundefined{rowcolor}{\PackageError{table}{Row colours need the colortbl package}{Add \string\usepackage{colortbl} (after xcolor) to the preamble.}}{}
+\makeatother
+\definecolor{adamrow}{RGB}{255,214,214}   % AdamW family (red)
+\definecolor{sgdrow}{RGB}{208,226,247}    % SGD family   (blue)
+\definecolor{muonrow}{RGB}{208,236,214}   % Muon family  (green)
+
+\begin{table*}[t]
+  \centering
+  \caption{INT4 post-training quantization results on held-out FineWeb-Edu perplexity (lower is better), comparing full precision (FP) and 4-bit AWQ (INT4). Results show mean $\pm$ std over 3 pretraining seeds (INT4 averaged over 3 calibration seeds); bold indicates the lowest value per column. Row colour marks the base optimizer family: Muon (green), AdamW (red), SGD (blue).}
+  \label{tab:ptq-fineweb}
+  \vspace{2pt}
+  \resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+  \footnotesize\setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    & \multicolumn{3}{c}{FineWeb-Edu NanoGPT} & \multicolumn{3}{c}{FineWeb-Edu Pythia} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Optimizer & FP & INT4 & $\Delta\%$ & FP & INT4 & $\Delta\%$ \\
+    \midrule
+    \rowcolor{muonrow} \muon & 22.96{\scriptsize$\pm$0.01} & 23.87{\scriptsize$\pm$0.01} & +3.98{\scriptsize$\pm$0.06} & \textbf{33.60}{\scriptsize$\pm$0.01} & 37.28{\scriptsize$\pm$0.10} & +10.96{\scriptsize$\pm$0.27} \\
+    \rowcolor{muonrow} \specsammuon & 23.09{\scriptsize$\pm$0.00} & 23.87{\scriptsize$\pm$0.03} & \textbf{+3.38}{\scriptsize$\pm$0.11} & 33.65{\scriptsize$\pm$0.02} & 37.22{\scriptsize$\pm$0.01} & +10.61{\scriptsize$\pm$0.08} \\
+    \rowcolor{muonrow} \fpsoma & 23.07{\scriptsize$\pm$0.00} & 23.86{\scriptsize$\pm$0.03} & +3.42{\scriptsize$\pm$0.09} & 33.65{\scriptsize$\pm$0.02} & \textbf{37.08}{\scriptsize$\pm$0.10} & \textbf{+10.20}{\scriptsize$\pm$0.26} \\
+    \rowcolor{muonrow} \soma & \textbf{22.95}{\scriptsize$\pm$0.01} & 23.86{\scriptsize$\pm$0.03} & +3.96{\scriptsize$\pm$0.12} & 33.66{\scriptsize$\pm$0.01} & 37.21{\scriptsize$\pm$0.08} & +10.55{\scriptsize$\pm$0.19} \\
+    \rowcolor{muonrow} \randsammuon & 22.96{\scriptsize$\pm$0.01} & 23.87{\scriptsize$\pm$0.01} & +3.98{\scriptsize$\pm$0.02} & 33.61{\scriptsize$\pm$0.02} & 37.34{\scriptsize$\pm$0.10} & +11.13{\scriptsize$\pm$0.26} \\
+    \rowcolor{muonrow} \opsomapre & 22.97{\scriptsize$\pm$0.01} & \textbf{23.85}{\scriptsize$\pm$0.03} & +3.79{\scriptsize$\pm$0.11} & 33.62{\scriptsize$\pm$0.01} & 37.21{\scriptsize$\pm$0.07} & +10.66{\scriptsize$\pm$0.23} \\
+    \rowcolor{muonrow} \opsomapost & 22.96{\scriptsize$\pm$0.01} & 23.86{\scriptsize$\pm$0.04} & +3.92{\scriptsize$\pm$0.15} & \textbf{33.60}{\scriptsize$\pm$0.02} & 37.29{\scriptsize$\pm$0.02} & +10.97{\scriptsize$\pm$0.10} \\
+    \rowcolor{muonrow} \msoma & \textbf{22.95}{\scriptsize$\pm$0.01} & 23.87{\scriptsize$\pm$0.02} & +4.00{\scriptsize$\pm$0.06} & 35.11{\scriptsize$\pm$0.04} & 38.70{\scriptsize$\pm$0.20} & +10.21{\scriptsize$\pm$0.56} \\
+    \rowcolor{adamrow} \adamw & 23.12{\scriptsize$\pm$0.01} & 23.94{\scriptsize$\pm$0.01} & +3.55{\scriptsize$\pm$0.02} & 34.03{\scriptsize$\pm$0.02} & 37.81{\scriptsize$\pm$0.01} & +11.12{\scriptsize$\pm$0.04} \\
+    \rowcolor{adamrow} \saw & 23.12{\scriptsize$\pm$0.01} & 23.94{\scriptsize$\pm$0.01} & +3.58{\scriptsize$\pm$0.06} & 33.80{\scriptsize$\pm$0.01} & 37.34{\scriptsize$\pm$0.03} & +10.46{\scriptsize$\pm$0.06} \\
+    \rowcolor{adamrow} \fsaw & 23.12{\scriptsize$\pm$0.01} & 23.94{\scriptsize$\pm$0.01} & +3.56{\scriptsize$\pm$0.01} & 33.80{\scriptsize$\pm$0.01} & 37.32{\scriptsize$\pm$0.07} & +10.39{\scriptsize$\pm$0.19} \\
+    \rowcolor{sgdrow} \sgd & 24.17{\scriptsize$\pm$0.01} & 25.25{\scriptsize$\pm$0.01} & +4.46{\scriptsize$\pm$0.02} & 37.77{\scriptsize$\pm$0.04} & 43.24{\scriptsize$\pm$0.08} & +14.46{\scriptsize$\pm$0.14} \\
+    \rowcolor{sgdrow} \sam & 24.17{\scriptsize$\pm$0.00} & 25.27{\scriptsize$\pm$0.01} & +4.53{\scriptsize$\pm$0.05} & 37.82{\scriptsize$\pm$0.02} & 43.33{\scriptsize$\pm$0.05} & +14.56{\scriptsize$\pm$0.08} \\
+    \rowcolor{sgdrow} \fsam & 24.18{\scriptsize$\pm$0.00} & 25.26{\scriptsize$\pm$0.00} & +4.48{\scriptsize$\pm$0.02} & 37.82{\scriptsize$\pm$0.02} & 43.33{\scriptsize$\pm$0.03} & +14.56{\scriptsize$\pm$0.10} \\
+    \rowcolor{sgdrow} \msam & 24.13{\scriptsize$\pm$0.00} & 25.21{\scriptsize$\pm$0.01} & +4.46{\scriptsize$\pm$0.05} & 37.43{\scriptsize$\pm$0.02} & 42.85{\scriptsize$\pm$0.07} & +14.49{\scriptsize$\pm$0.20} \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}

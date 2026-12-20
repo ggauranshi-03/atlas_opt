@@ -1,0 +1,4 @@
+epoch,step,optimizer,seed,train_loss,train_accuracy,val_loss,val_accuracy,val_perplexity,time_s
+1,100,msoma,0,3.6849,34.70,3.6877,34.57,39.95,228.3
+2,200,msoma,0,3.6525,35.01,3.6681,34.78,39.18,167.4
+3,300,msoma,0,3.6393,35.16,3.6399,35.05,38.09,162.7

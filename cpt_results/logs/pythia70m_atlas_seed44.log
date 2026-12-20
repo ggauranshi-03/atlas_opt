@@ -1,0 +1,81 @@
+
+### 2026-10-13 00:49:16 GPU 5: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/pythia70m_v2.yaml -o atlas -e 14 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['atlas'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: Lazy-SOMA | Epochs: 14
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 0ywhd726
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_004925-0ywhd726
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run Lazy-SOMA_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/0ywhd726
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [atlas] for 14 epochs...
+  [Lazy-SOMA     ] Epoch  1/14 | Train Loss: 3.7062 | Train Acc: 34.52% | Val Loss: 3.6966 | Val Acc: 34.48% | Time: 261.0s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  2/14 | Train Loss: 3.6620 | Train Acc: 34.94% | Val Loss: 3.6750 | Val Acc: 34.67% | Time: 166.2s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  3/14 | Train Loss: 3.6496 | Train Acc: 35.06% | Val Loss: 3.6602 | Val Acc: 34.85% | Time: 169.9s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  4/14 | Train Loss: 3.6444 | Train Acc: 35.07% | Val Loss: 3.6527 | Val Acc: 34.91% | Time: 162.9s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  5/14 | Train Loss: 3.6478 | Train Acc: 34.96% | Val Loss: 3.6445 | Val Acc: 34.98% | Time: 163.3s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  6/14 | Train Loss: 3.6484 | Train Acc: 34.92% | Val Loss: 3.6385 | Val Acc: 35.00% | Time: 163.1s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  7/14 | Train Loss: 3.6252 | Train Acc: 35.17% | Val Loss: 3.6313 | Val Acc: 35.14% | Time: 163.9s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  8/14 | Train Loss: 3.6153 | Train Acc: 35.29% | Val Loss: 3.6279 | Val Acc: 35.13% | Time: 154.6s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch  9/14 | Train Loss: 3.6258 | Train Acc: 35.21% | Val Loss: 3.6273 | Val Acc: 35.19% | Time: 159.8s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch 10/14 | Train Loss: 3.6043 | Train Acc: 35.42% | Val Loss: 3.6243 | Val Acc: 35.18% | Time: 164.9s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch 11/14 | Train Loss: 3.5918 | Train Acc: 35.54% | Val Loss: 3.6224 | Val Acc: 35.23% | Time: 163.9s | LR: 8.480e-04
+  [Lazy-SOMA     ] Epoch 12/14 | Train Loss: 3.5955 | Train Acc: 35.52% | Val Loss: 3.6082 | Val Acc: 35.32% | Time: 164.1s | LR: 6.057e-04
+  [Lazy-SOMA     ] Epoch 13/14 | Train Loss: 3.5779 | Train Acc: 35.75% | Val Loss: 3.5954 | Val Acc: 35.47% | Time: 163.7s | LR: 3.029e-04
+  [Lazy-SOMA     ] Epoch 14/14 | Train Loss: 3.5670 | Train Acc: 35.84% | Val Loss: 3.5799 | Val Acc: 35.66% | Time: 204.3s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 13-13, summary, console lines 19-19
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▃▁
+wandb:         time_s █▂▂▂▂▂▂▁▁▂▂▂▂▄
+wandb: train/accuracy ▁▃▄▄▃▃▄▅▅▆▆▆▇█
+wandb:     train/loss █▆▅▅▅▅▄▃▄▃▂▂▂▁
+wandb:   val/accuracy ▁▂▃▄▄▄▅▅▅▅▅▆▇█
+wandb:       val/loss █▇▆▅▅▅▄▄▄▄▄▃▂▁
+wandb: val/perplexity █▇▆▅▅▄▄▄▄▄▃▃▂▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 204.34986
+wandb:      train/accuracy 35.8435
+wandb:          train/loss 3.56696
+wandb:        val/accuracy 35.66316
+wandb:            val/loss 3.57993
+wandb:      val/perplexity 35.87093
+wandb: 
+wandb: 🚀 View run Lazy-SOMA_seed44 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/0ywhd726
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_004925-0ywhd726/logs
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_v2                        | Opt: atlas          | Loss: 3.5670 | Perplexity    : 35.87 | Time: 2425.7s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

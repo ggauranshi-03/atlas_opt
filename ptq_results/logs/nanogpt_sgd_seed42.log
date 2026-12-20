@@ -1,0 +1,92 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run nb95vhiy
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261016_170119-nb95vhiy
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run sgd_seed42_ptq
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT/runs/nb95vhiy
+==========================================================================================
+  PTQ BENCHMARK | config=nanogpt_v2 | optimizer=sgd | training seed=42
+  checkpoint=checkpoints/nanogpt_v2_sgd_seed42_epoch15.pt
+  methods=['awq'] | settings(wbits:group)=[(4, 128)] | calib seeds=[0, 1, 2]
+==========================================================================================
+  Loading pretrained gpt2 (fp32 master weights)...
+  eval tokens: wikitext2=287,232 fineweb=1,048,576
+  quantized weights: 84,934,656 / 124,439,808 params (68.3%)
+  [FP     ] wikitext2_ppl=38.2730 | fineweb_ppl=24.1649 | fineweb_acc=39.9993
+    [awq] block 0: best scale ratios [0.35, 0.3, 0.05]
+    [awq] block 1: best scale ratios [0.5, 0.3, 0.2]
+    [awq] block 2: best scale ratios [0.4, 0.25, 0.45]
+    [awq] block 3: best scale ratios [0.25, 0.45, 0.3]
+    [awq] block 4: best scale ratios [0.15, 0.4, 0.3]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.3]
+    [awq] block 6: best scale ratios [0.3, 0.4, 0.35]
+    [awq] block 7: best scale ratios [0.3, 0.35, 0.4]
+    [awq] block 8: best scale ratios [0.25, 0.35, 0.4]
+    [awq] block 9: best scale ratios [0.25, 0.35, 0.45]
+    [awq] block 10: best scale ratios [0.25, 0.3, 0.25]
+    [awq] block 11: best scale ratios [0.35, 0.15, 0.4]
+  [W4g128 AWQ  seed=0] wikitext2_ppl=40.3926 | fineweb_ppl=25.2587 | fineweb_acc=39.4526 | quant 20.9s
+    [awq] block 0: best scale ratios [0.6, 0.25, 0.15]
+    [awq] block 1: best scale ratios [0.5, 0.3, 0.2]
+    [awq] block 2: best scale ratios [0.4, 0.25, 0.45]
+    [awq] block 3: best scale ratios [0.25, 0.45, 0.3]
+    [awq] block 4: best scale ratios [0.15, 0.4, 0.3]
+    [awq] block 5: best scale ratios [0.15, 0.35, 0.3]
+    [awq] block 6: best scale ratios [0.3, 0.4, 0.35]
+    [awq] block 7: best scale ratios [0.2, 0.35, 0.45]
+    [awq] block 8: best scale ratios [0.25, 0.35, 0.4]
+    [awq] block 9: best scale ratios [0.25, 0.4, 0.5]
+    [awq] block 10: best scale ratios [0.25, 0.35, 0.35]
+    [awq] block 11: best scale ratios [0.25, 0.3, 0.45]
+  [W4g128 AWQ  seed=1] wikitext2_ppl=40.5609 | fineweb_ppl=25.2415 | fineweb_acc=39.4738 | quant 21.3s
+    [awq] block 0: best scale ratios [0.6, 0.1, 0.05]
+    [awq] block 1: best scale ratios [0.5, 0.3, 0.2]
+    [awq] block 2: best scale ratios [0.4, 0.25, 0.45]
+    [awq] block 3: best scale ratios [0.25, 0.45, 0.3]
+    [awq] block 4: best scale ratios [0.15, 0.4, 0.3]
+    [awq] block 5: best scale ratios [0.15, 0.35, 0.3]
+    [awq] block 6: best scale ratios [0.3, 0.4, 0.3]
+    [awq] block 7: best scale ratios [0.2, 0.3, 0.4]
+    [awq] block 8: best scale ratios [0.25, 0.35, 0.4]
+    [awq] block 9: best scale ratios [0.25, 0.35, 0.5]
+    [awq] block 10: best scale ratios [0.25, 0.3, 0.25]
+    [awq] block 11: best scale ratios [0.25, 0.2, 0.45]
+  [W4g128 AWQ  seed=2] wikitext2_ppl=40.4389 | fineweb_ppl=25.2329 | fineweb_acc=39.4615 | quant 20.8s
+  results -> ptq_results/nanogpt_v2.csv, ptq_results/nanogpt_v2/sgd_seed42.json
+wandb: uploading artifact run-nb95vhiy-ptq_table; updating run metadata
+wandb: uploading artifact run-nb95vhiy-ptq_table
+wandb: uploading config.yaml; uploading media/table/ptq_table_4_7220c03eab7d0290fabf.table.json; uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 3-4, summary, console lines 47-48
+wandb: 
+wandb: Run history:
+wandb:    ptq/calib_seed ▁▅█
+wandb:   ptq/fineweb_acc █▁▁▁
+wandb:   ptq/fineweb_ppl ▁███
+wandb:    ptq/group_size ▁▁▁
+wandb:    ptq/method_awq ▁███
+wandb:  ptq/quant_time_s ▂█▁
+wandb:          ptq/step ▁▃▆█
+wandb:         ptq/wbits █▁▁▁
+wandb: ptq/wikitext2_ppl ▁▇██
+wandb: 
+wandb: Run summary:
+wandb:   awq_fineweb_acc_delta_pct -1.34168
+wandb:        awq_fineweb_acc_mean 39.46265
+wandb:   awq_fineweb_ppl_delta_pct 4.46733
+wandb:        awq_fineweb_ppl_mean 25.24438
+wandb: awq_wikitext2_ppl_delta_pct 5.72499
+wandb:      awq_wikitext2_ppl_mean 40.46411
+wandb:              fp_fineweb_acc 39.99931
+wandb:              fp_fineweb_ppl 24.16485
+wandb:            fp_wikitext2_ppl 38.27299
+wandb:              ptq/calib_seed 2
+wandb:                          +9 ...
+wandb: 
+wandb: 🚀 View run sgd_seed42_ptq at: https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT/runs/nb95vhiy
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT
+wandb: Synced 5 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261016_170119-nb95vhiy/logs

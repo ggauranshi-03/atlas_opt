@@ -1,0 +1,83 @@
+
+### 2026-10-13 01:31:56 GPU 0: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/pythia70m_v2.yaml -o sgd -e 14 -s 42 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['sgd'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: sgd | Epochs: 14
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run j4pblphw
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_013204-j4pblphw
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run sgd_seed42
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/j4pblphw
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [sgd] for 14 epochs...
+  [sgd           ] Epoch  1/14 | Train Loss: 3.7335 | Train Acc: 34.26% | Val Loss: 3.7462 | Val Acc: 34.01% | Time: 345.7s | LR: 3.000e-03
+  [sgd           ] Epoch  2/14 | Train Loss: 3.7146 | Train Acc: 34.31% | Val Loss: 3.7315 | Val Acc: 34.01% | Time: 294.8s | LR: 3.000e-03
+  [sgd           ] Epoch  3/14 | Train Loss: 3.7160 | Train Acc: 34.29% | Val Loss: 3.7320 | Val Acc: 33.96% | Time: 286.9s | LR: 3.000e-03
+  [sgd           ] Epoch  4/14 | Train Loss: 3.7042 | Train Acc: 34.32% | Val Loss: 3.7225 | Val Acc: 34.12% | Time: 290.8s | LR: 3.000e-03
+'(MaxRetryError("HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)')))"), '(Request ID: f20fecca-6539-4c1c-82a3-686134f00139)')' thrown while requesting GET https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/87f09149ef4734204d70ed1d046ddc9ca3f2b8f9/sample/10BT/011_00000.parquet
+Retrying in 1s [Retry 1/5].
+  [sgd           ] Epoch  5/14 | Train Loss: 3.7158 | Train Acc: 34.14% | Val Loss: 3.7186 | Val Acc: 34.15% | Time: 290.1s | LR: 3.000e-03
+  [sgd           ] Epoch  6/14 | Train Loss: 3.7147 | Train Acc: 34.14% | Val Loss: 3.7126 | Val Acc: 34.28% | Time: 288.9s | LR: 3.000e-03
+  [sgd           ] Epoch  7/14 | Train Loss: 3.7032 | Train Acc: 34.28% | Val Loss: 3.7148 | Val Acc: 34.12% | Time: 290.7s | LR: 3.000e-03
+  [sgd           ] Epoch  8/14 | Train Loss: 3.6830 | Train Acc: 34.46% | Val Loss: 3.7093 | Val Acc: 34.29% | Time: 291.4s | LR: 3.000e-03
+  [sgd           ] Epoch  9/14 | Train Loss: 3.6867 | Train Acc: 34.54% | Val Loss: 3.7085 | Val Acc: 34.29% | Time: 290.8s | LR: 3.000e-03
+  [sgd           ] Epoch 10/14 | Train Loss: 3.6841 | Train Acc: 34.51% | Val Loss: 3.7061 | Val Acc: 34.16% | Time: 290.8s | LR: 3.000e-03
+  [sgd           ] Epoch 11/14 | Train Loss: 3.6777 | Train Acc: 34.54% | Val Loss: 3.7079 | Val Acc: 34.11% | Time: 297.1s | LR: 3.000e-03
+  [sgd           ] Epoch 12/14 | Train Loss: 3.6863 | Train Acc: 34.47% | Val Loss: 3.6999 | Val Acc: 34.37% | Time: 273.5s | LR: 2.143e-03
+  [sgd           ] Epoch 13/14 | Train Loss: 3.6730 | Train Acc: 34.80% | Val Loss: 3.6930 | Val Acc: 34.56% | Time: 282.1s | LR: 1.071e-03
+  [sgd           ] Epoch 14/14 | Train Loss: 3.6623 | Train Acc: 34.97% | Val Loss: 3.6894 | Val Acc: 34.60% | Time: 287.1s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading output.log; uploading wandb-summary.json
+wandb: uploading history steps 13-13, summary, console lines 21-21
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▃▁
+wandb:         time_s █▃▂▃▃▂▃▃▃▃▃▁▂▂
+wandb: train/accuracy ▂▂▂▃▁▁▂▄▄▄▄▄▇█
+wandb:     train/loss █▆▆▅▆▆▅▃▃▃▃▃▂▁
+wandb:   val/accuracy ▂▂▁▃▃▄▃▅▅▃▃▅██
+wandb:       val/loss █▆▆▅▅▄▄▃▃▃▃▂▁▁
+wandb: val/perplexity █▆▆▅▅▄▄▃▃▃▃▂▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 287.13728
+wandb:      train/accuracy 34.97297
+wandb:          train/loss 3.66232
+wandb:        val/accuracy 34.60347
+wandb:            val/loss 3.68941
+wandb:      val/perplexity 40.0212
+wandb: 
+wandb: 🚀 View run sgd_seed42 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/j4pblphw
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_013204-j4pblphw/logs
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed42_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_v2                        | Opt: sgd            | Loss: 3.6623 | Perplexity    : 40.02 | Time: 4100.8s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

@@ -1,0 +1,92 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run q88x3bpk
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261016_171235-q88x3bpk
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run soma_prens5_seed43_ptq
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT/runs/q88x3bpk
+==========================================================================================
+  PTQ BENCHMARK | config=nanogpt_v2 | optimizer=soma_prens5 | training seed=43
+  checkpoint=checkpoints/nanogpt_v2_soma_prens5_seed43_epoch15.pt
+  methods=['awq'] | settings(wbits:group)=[(4, 128)] | calib seeds=[0, 1, 2]
+==========================================================================================
+  Loading pretrained gpt2 (fp32 master weights)...
+  eval tokens: wikitext2=287,232 fineweb=1,048,576
+  quantized weights: 84,934,656 / 124,439,808 params (68.3%)
+  [FP     ] wikitext2_ppl=43.3919 | fineweb_ppl=22.9835 | fineweb_acc=40.4947
+    [awq] block 0: best scale ratios [0.4, 0.05, 0.1]
+    [awq] block 1: best scale ratios [0.45, 0.35, 0.5]
+    [awq] block 2: best scale ratios [0.35, 0.2, 0.45]
+    [awq] block 3: best scale ratios [0.3, 0.4, 0.35]
+    [awq] block 4: best scale ratios [0.35, 0.35, 0.35]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.35]
+    [awq] block 6: best scale ratios [0.2, 0.35, 0.3]
+    [awq] block 7: best scale ratios [0.25, 0.4, 0.4]
+    [awq] block 8: best scale ratios [0.2, 0.35, 0.4]
+    [awq] block 9: best scale ratios [0.25, 0.3, 0.35]
+    [awq] block 10: best scale ratios [0.3, 0.2, 0.35]
+    [awq] block 11: best scale ratios [0.15, 0.25, 0.35]
+  [W4g128 AWQ  seed=0] wikitext2_ppl=45.9255 | fineweb_ppl=23.8835 | fineweb_acc=40.0059 | quant 20.9s
+    [awq] block 0: best scale ratios [0.4, 0.05, 0.1]
+    [awq] block 1: best scale ratios [0.5, 0.35, 0.5]
+    [awq] block 2: best scale ratios [0.35, 0.1, 0.45]
+    [awq] block 3: best scale ratios [0.3, 0.35, 0.35]
+    [awq] block 4: best scale ratios [0.35, 0.35, 0.35]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.3]
+    [awq] block 6: best scale ratios [0.2, 0.4, 0.3]
+    [awq] block 7: best scale ratios [0.25, 0.4, 0.35]
+    [awq] block 8: best scale ratios [0.2, 0.35, 0.4]
+    [awq] block 9: best scale ratios [0.25, 0.3, 0.4]
+    [awq] block 10: best scale ratios [0.3, 0.2, 0.35]
+    [awq] block 11: best scale ratios [0.3, 0.2, 0.3]
+  [W4g128 AWQ  seed=1] wikitext2_ppl=45.7315 | fineweb_ppl=23.8767 | fineweb_acc=40.0221 | quant 21.0s
+    [awq] block 0: best scale ratios [0.4, 0.05, 0.1]
+    [awq] block 1: best scale ratios [0.35, 0.35, 0.6]
+    [awq] block 2: best scale ratios [0.35, 0.1, 0.45]
+    [awq] block 3: best scale ratios [0.3, 0.35, 0.4]
+    [awq] block 4: best scale ratios [0.35, 0.35, 0.3]
+    [awq] block 5: best scale ratios [0.25, 0.4, 0.25]
+    [awq] block 6: best scale ratios [0.2, 0.4, 0.3]
+    [awq] block 7: best scale ratios [0.25, 0.4, 0.45]
+    [awq] block 8: best scale ratios [0.2, 0.35, 0.3]
+    [awq] block 9: best scale ratios [0.25, 0.3, 0.4]
+    [awq] block 10: best scale ratios [0.3, 0.2, 0.35]
+    [awq] block 11: best scale ratios [0.15, 0.25, 0.35]
+  [W4g128 AWQ  seed=2] wikitext2_ppl=45.9792 | fineweb_ppl=23.8772 | fineweb_acc=40.0144 | quant 20.8s
+  results -> ptq_results/nanogpt_v2.csv, ptq_results/nanogpt_v2/soma_prens5_seed43.json
+wandb: uploading artifact run-q88x3bpk-ptq_table; updating run metadata
+wandb: uploading artifact run-q88x3bpk-ptq_table
+wandb: uploading media/table/ptq_table_4_8313a2b035e2683d51f7.table.json; uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 3-4, summary, console lines 47-48
+wandb: 
+wandb: Run history:
+wandb:    ptq/calib_seed ▁▅█
+wandb:   ptq/fineweb_acc █▁▁▁
+wandb:   ptq/fineweb_ppl ▁███
+wandb:    ptq/group_size ▁▁▁
+wandb:    ptq/method_awq ▁███
+wandb:  ptq/quant_time_s ▄█▁
+wandb:          ptq/step ▁▃▆█
+wandb:         ptq/wbits █▁▁▁
+wandb: ptq/wikitext2_ppl ▁█▇█
+wandb: 
+wandb: Run summary:
+wandb:   awq_fineweb_acc_delta_pct -1.1866
+wandb:        awq_fineweb_acc_mean 40.01415
+wandb:   awq_fineweb_ppl_delta_pct 3.89703
+wandb:        awq_fineweb_ppl_mean 23.87914
+wandb: awq_wikitext2_ppl_delta_pct 5.73113
+wandb:      awq_wikitext2_ppl_mean 45.87872
+wandb:              fp_fineweb_acc 40.49466
+wandb:              fp_fineweb_ppl 22.98346
+wandb:            fp_wikitext2_ppl 43.39188
+wandb:              ptq/calib_seed 2
+wandb:                          +9 ...
+wandb: 
+wandb: 🚀 View run soma_prens5_seed43_ptq at: https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT/runs/q88x3bpk
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/V2-PTQ-NanoGPT
+wandb: Synced 5 W&B file(s), 1 media file(s), 2 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261016_171235-q88x3bpk/logs

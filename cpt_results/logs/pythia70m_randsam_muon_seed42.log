@@ -1,0 +1,80 @@
+
+### 2026-10-13 02:43:57 GPU 4: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/pythia70m_v2.yaml -o randsam_muon -e 14 -s 42 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['randsam_muon'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: RandSAM-Muon | Epochs: 14
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run ajetxawl
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_024405-ajetxawl
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run RandSAM-Muon_seed42
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/ajetxawl
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [randsam_muon] for 14 epochs...
+  [RandSAM-Muon  ] Epoch  1/14 | Train Loss: 3.6979 | Train Acc: 34.60% | Val Loss: 3.6924 | Val Acc: 34.50% | Time: 371.7s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  2/14 | Train Loss: 3.6583 | Train Acc: 34.96% | Val Loss: 3.6717 | Val Acc: 34.76% | Time: 300.7s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  3/14 | Train Loss: 3.6534 | Train Acc: 35.04% | Val Loss: 3.6576 | Val Acc: 34.86% | Time: 301.1s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  4/14 | Train Loss: 3.6353 | Train Acc: 35.14% | Val Loss: 3.6462 | Val Acc: 35.02% | Time: 301.2s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  5/14 | Train Loss: 3.6427 | Train Acc: 35.03% | Val Loss: 3.6367 | Val Acc: 35.07% | Time: 301.4s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  6/14 | Train Loss: 3.6387 | Train Acc: 35.05% | Val Loss: 3.6314 | Val Acc: 35.15% | Time: 300.4s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  7/14 | Train Loss: 3.6233 | Train Acc: 35.23% | Val Loss: 3.6260 | Val Acc: 35.22% | Time: 300.5s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  8/14 | Train Loss: 3.6013 | Train Acc: 35.45% | Val Loss: 3.6263 | Val Acc: 35.21% | Time: 301.8s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch  9/14 | Train Loss: 3.6037 | Train Acc: 35.54% | Val Loss: 3.6226 | Val Acc: 35.23% | Time: 300.6s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch 10/14 | Train Loss: 3.5993 | Train Acc: 35.51% | Val Loss: 3.6202 | Val Acc: 35.20% | Time: 301.2s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch 11/14 | Train Loss: 3.5919 | Train Acc: 35.57% | Val Loss: 3.6207 | Val Acc: 35.26% | Time: 300.8s | LR: 8.480e-04
+  [RandSAM-Muon  ] Epoch 12/14 | Train Loss: 3.5992 | Train Acc: 35.46% | Val Loss: 3.6042 | Val Acc: 35.40% | Time: 300.1s | LR: 6.057e-04
+  [RandSAM-Muon  ] Epoch 13/14 | Train Loss: 3.5768 | Train Acc: 35.78% | Val Loss: 3.5869 | Val Acc: 35.61% | Time: 301.1s | LR: 3.029e-04
+  [RandSAM-Muon  ] Epoch 14/14 | Train Loss: 3.5561 | Train Acc: 36.03% | Val Loss: 3.5756 | Val Acc: 35.73% | Time: 301.2s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading wandb-summary.json; uploading output.log
+wandb: uploading history steps 13-13, summary, console lines 19-19
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▃▁
+wandb:         time_s █▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb: train/accuracy ▁▃▃▄▃▃▄▅▆▅▆▅▇█
+wandb:     train/loss █▆▆▅▅▅▄▃▃▃▃▃▂▁
+wandb:   val/accuracy ▁▃▃▄▄▅▅▅▅▅▅▆▇█
+wandb:       val/loss █▇▆▅▅▄▄▄▄▄▄▃▂▁
+wandb: val/perplexity █▇▆▅▅▄▄▄▄▄▄▃▂▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 301.19624
+wandb:      train/accuracy 36.02896
+wandb:          train/loss 3.55611
+wandb:        val/accuracy 35.73092
+wandb:            val/loss 3.5756
+wandb:      val/perplexity 35.71604
+wandb: 
+wandb: 🚀 View run RandSAM-Muon_seed42 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/ajetxawl
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_024405-ajetxawl/logs
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed42_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  pythia70m_v2                        | Opt: randsam_muon   | Loss: 3.5561 | Perplexity    : 35.72 | Time: 4283.7s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

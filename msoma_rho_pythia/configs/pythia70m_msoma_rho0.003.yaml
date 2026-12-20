@@ -1,0 +1,25 @@
+experiment:
+  experiment_id: pythia70m_msoma_rho0.003
+  wandb_project: CPT_Pythia-msoma-rho
+  task_type: causal_lm
+  model_name: EleutherAI/pythia-70m
+  dataset_name: HuggingFaceFW/fineweb-edu
+  dataset_config: sample-10BT
+  max_len: 2048
+  total_tokens: 1400000000
+  train_epochs: 14
+batch_size: 16
+grad_acc: 32
+parameter_routing:
+  hidden_matrices: muon
+  embeddings_and_head: adamw
+optimizers:
+  msoma:
+    optimizer: msoma
+    lr: 0.000848
+    momentum: 0.95
+    weight_decay: 0.3
+    adam_lr: 6.0e-06
+    adam_weight_decay: 0.1
+    rho: 0.003
+    rho_vector: 0.003

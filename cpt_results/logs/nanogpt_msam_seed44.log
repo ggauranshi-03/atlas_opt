@@ -1,0 +1,132 @@
+
+### 2026-10-15 17:01:52 GPU 2: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned_extra/nanogpt_v2_extra.yaml -o msam -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['msam'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: MSAM | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: W&B API key is configured. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run 4el467mi
+  [ERROR] Failed running benchmark for configs/tuned_extra/nanogpt_v2_extra.yaml: Timed out initializing run: POST https://api.wandb.ai/graphql giving up after 1 attempt(s): context deadline exceeded
+Consider increasing the init_timeout setting:
+  wandb.init(settings=wandb.Settings(init_timeout=...))
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+
+
+### 2026-10-15 17:04:12 GPU 2: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned_extra/nanogpt_v2_extra.yaml -o msam -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['msam'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: MSAM | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: W&B API key is configured. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run tacsr8dk
+  [ERROR] Failed running benchmark for configs/tuned_extra/nanogpt_v2_extra.yaml: Timed out initializing run: POST https://api.wandb.ai/graphql giving up after 1 attempt(s): context deadline exceeded
+Consider increasing the init_timeout setting:
+  wandb.init(settings=wandb.Settings(init_timeout=...))
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+
+
+### 2026-10-16 06:25:49 GPU 3: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned_extra/nanogpt_v2_extra.yaml -o msam -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['msam'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: MSAM | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run dg7xkcz9
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261016_062557-dg7xkcz9
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run MSAM_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/dg7xkcz9
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [msam] for 15 epochs...
+  [MSAM          ] Epoch  1/15 | Train Loss: 3.7611 | Train Acc: 33.64% | Val Loss: 3.5349 | Val Acc: 36.41% | Time: 369.5s | LR: 3.000e-01
+  [MSAM          ] Epoch  2/15 | Train Loss: 3.5598 | Train Acc: 36.08% | Val Loss: 3.3006 | Val Acc: 38.82% | Time: 277.6s | LR: 3.000e-01
+  [MSAM          ] Epoch  3/15 | Train Loss: 3.4032 | Train Acc: 37.63% | Val Loss: 3.2831 | Val Acc: 39.04% | Time: 254.1s | LR: 3.000e-01
+  [MSAM          ] Epoch  4/15 | Train Loss: 3.3931 | Train Acc: 37.73% | Val Loss: 3.2796 | Val Acc: 39.00% | Time: 263.6s | LR: 3.000e-01
+  [MSAM          ] Epoch  5/15 | Train Loss: 3.3982 | Train Acc: 37.62% | Val Loss: 3.2759 | Val Acc: 39.07% | Time: 270.1s | LR: 3.000e-01
+  [MSAM          ] Epoch  6/15 | Train Loss: 3.4004 | Train Acc: 37.60% | Val Loss: 3.2748 | Val Acc: 39.10% | Time: 255.4s | LR: 3.000e-01
+  [MSAM          ] Epoch  7/15 | Train Loss: 3.3744 | Train Acc: 37.87% | Val Loss: 3.2703 | Val Acc: 39.12% | Time: 270.0s | LR: 3.000e-01
+  [MSAM          ] Epoch  8/15 | Train Loss: 3.3666 | Train Acc: 38.01% | Val Loss: 3.2739 | Val Acc: 39.07% | Time: 269.4s | LR: 3.000e-01
+  [MSAM          ] Epoch  9/15 | Train Loss: 3.3834 | Train Acc: 37.79% | Val Loss: 3.2706 | Val Acc: 39.12% | Time: 270.1s | LR: 3.000e-01
+  [MSAM          ] Epoch 10/15 | Train Loss: 3.3583 | Train Acc: 38.08% | Val Loss: 3.2625 | Val Acc: 39.16% | Time: 269.8s | LR: 3.000e-01
+  [MSAM          ] Epoch 11/15 | Train Loss: 3.3442 | Train Acc: 38.21% | Val Loss: 3.2618 | Val Acc: 39.24% | Time: 270.8s | LR: 3.000e-01
+  [MSAM          ] Epoch 12/15 | Train Loss: 3.3492 | Train Acc: 38.17% | Val Loss: 3.2577 | Val Acc: 39.24% | Time: 272.2s | LR: 3.000e-01
+  [MSAM          ] Epoch 13/15 | Train Loss: 3.3437 | Train Acc: 38.25% | Val Loss: 3.2575 | Val Acc: 39.26% | Time: 270.0s | LR: 2.000e-01
+  [MSAM          ] Epoch 14/15 | Train Loss: 3.3416 | Train Acc: 38.26% | Val Loss: 3.2500 | Val Acc: 39.35% | Time: 256.7s | LR: 1.000e-01
+  [MSAM          ] Epoch 15/15 | Train Loss: 3.3546 | Train Acc: 38.13% | Val Loss: 3.2471 | Val Acc: 39.39% | Time: 269.7s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 14-14, summary, console lines 22-22
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▂▁▂▂▁▂▂▂▂▂▂▂▁▂
+wandb: train/accuracy ▁▅▇▇▇▇▇█▇██████
+wandb:     train/loss █▅▂▂▂▂▂▁▂▁▁▁▁▁▁
+wandb:   val/accuracy ▁▇▇▇▇▇▇▇▇▇█████
+wandb:       val/loss █▂▂▂▂▂▂▂▂▁▁▁▁▁▁
+wandb: val/perplexity █▂▂▂▂▂▁▂▁▁▁▁▁▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 269.70482
+wandb:      train/accuracy 38.12926
+wandb:          train/loss 3.35456
+wandb:        val/accuracy 39.38943
+wandb:            val/loss 3.24713
+wandb:      val/perplexity 25.71647
+wandb: 
+wandb: 🚀 View run MSAM_seed44 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/dg7xkcz9
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261016_062557-dg7xkcz9/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: msam           | Loss: 3.3546 | Perplexity    : 25.72 | Time: 4109.2s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+

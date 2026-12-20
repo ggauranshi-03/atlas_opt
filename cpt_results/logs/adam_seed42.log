@@ -1,0 +1,82 @@
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run bb3pfhhg
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261012_165143-bb3pfhhg
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run adam_seed42
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/bb3pfhhg
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading wandb-summary.json; uploading config.yaml
+wandb: uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▂▂▃▃▄▄▅▅▆▆▇▇█
+wandb:             lr ███████████▆▄▁
+wandb:         time_s █▁▃▃▃▃▂▂▂▁▁▃▃▁
+wandb: train/accuracy ▁▂▃▃▃▃▄▅▅▅▆▅▇█
+wandb:     train/loss █▇▇▆▆▆▅▄▄▄▃▄▂▁
+wandb:   val/accuracy ▁▂▃▄▄▄▅▅▅▅▆▆▇█
+wandb:       val/loss █▇▇▆▅▅▅▄▄▄▄▃▂▁
+wandb: val/perplexity █▇▆▅▅▅▄▄▄▄▄▃▂▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 14
+wandb: init_val_perplexity 43.32494
+wandb:                  lr 0
+wandb:              time_s 159.20359
+wandb:      train/accuracy 35.90945
+wandb:          train/loss 3.57127
+wandb:        val/accuracy 35.67417
+wandb:            val/loss 3.58887
+wandb:      val/perplexity 36.19315
+wandb: 
+wandb: 🚀 View run adam_seed42 at: https://wandb.ai/dcll-iiitd/CPT_Pythia/runs/bb3pfhhg
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_Pythia
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261012_165143-bb3pfhhg/logs
+
+>>> Running Benchmark for Optimizers: ['adam'] across 1 configs <<<
+
+
+######################################################################
+# Config: pythia70m_v2 | Optimizer: adam | Epochs: 14
+######################################################################
+  Loading pretrained EleutherAI/pythia-70m (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+  Initial (pretrained) validation perplexity: 43.32
+
+  Starting training [pythia70m_v2] with optimizer [adam] for 14 epochs...
+  [adam          ] Epoch  1/14 | Train Loss: 3.7112 | Train Acc: 34.52% | Val Loss: 3.7294 | Val Acc: 34.25% | Time: 281.5s | LR: 6.000e-05
+  [adam          ] Epoch  2/14 | Train Loss: 3.6922 | Train Acc: 34.75% | Val Loss: 3.7028 | Val Acc: 34.52% | Time: 162.2s | LR: 6.000e-05
+  [adam          ] Epoch  3/14 | Train Loss: 3.6870 | Train Acc: 34.83% | Val Loss: 3.7006 | Val Acc: 34.60% | Time: 194.5s | LR: 6.000e-05
+  [adam          ] Epoch  4/14 | Train Loss: 3.6700 | Train Acc: 34.94% | Val Loss: 3.6810 | Val Acc: 34.79% | Time: 195.0s | LR: 6.000e-05
+  [adam          ] Epoch  5/14 | Train Loss: 3.6762 | Train Acc: 34.83% | Val Loss: 3.6739 | Val Acc: 34.89% | Time: 188.6s | LR: 6.000e-05
+  [adam          ] Epoch  6/14 | Train Loss: 3.6723 | Train Acc: 34.85% | Val Loss: 3.6669 | Val Acc: 34.93% | Time: 192.7s | LR: 6.000e-05
+  [adam          ] Epoch  7/14 | Train Loss: 3.6559 | Train Acc: 35.04% | Val Loss: 3.6615 | Val Acc: 35.00% | Time: 181.0s | LR: 6.000e-05
+  [adam          ] Epoch  8/14 | Train Loss: 3.6320 | Train Acc: 35.27% | Val Loss: 3.6556 | Val Acc: 35.05% | Time: 168.2s | LR: 6.000e-05
+  [adam          ] Epoch  9/14 | Train Loss: 3.6333 | Train Acc: 35.36% | Val Loss: 3.6543 | Val Acc: 35.05% | Time: 183.1s | LR: 6.000e-05
+  [adam          ] Epoch 10/14 | Train Loss: 3.6278 | Train Acc: 35.36% | Val Loss: 3.6484 | Val Acc: 35.11% | Time: 160.6s | LR: 6.000e-05
+  [adam          ] Epoch 11/14 | Train Loss: 3.6177 | Train Acc: 35.43% | Val Loss: 3.6424 | Val Acc: 35.18% | Time: 164.4s | LR: 6.000e-05
+  [adam          ] Epoch 12/14 | Train Loss: 3.6224 | Train Acc: 35.35% | Val Loss: 3.6252 | Val Acc: 35.32% | Time: 188.8s | LR: 4.286e-05
+  [adam          ] Epoch 13/14 | Train Loss: 3.5967 | Train Acc: 35.66% | Val Loss: 3.6054 | Val Acc: 35.48% | Time: 189.6s | LR: 2.143e-05
+  [adam          ] Epoch 14/14 | Train Loss: 3.5713 | Train Acc: 35.91% | Val Loss: 3.5889 | Val Acc: 35.67% | Time: 159.2s | LR: 0.000e+00
+
+  [Single CSV Saved]: cpt_results/pythia70m_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/pythia70m_v2_seed42_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+Traceback (most recent call last):
+  File "/home/anant/atlas_opt/main_experiment.py", line 390, in <module>
+    main()
+    ~~~~^^
+  File "/home/anant/atlas_opt/main_experiment.py", line 375, in main
+    with open(summary_file, mode="a", newline="") as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'logs/all_experiments_summary.csv'

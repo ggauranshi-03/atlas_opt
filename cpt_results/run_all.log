@@ -1,0 +1,268 @@
+[2026-10-12 22:43:56] 84 jobs in total, 3 already finished, 81 to run on GPUs 0,1,2,3,4,5,6,7
+[2026-10-12 22:43:56] GPU 0: start pythia70m|op_soma_postns5|seed42 (attempt 1)
+[2026-10-12 22:43:56] GPU 1: start pythia70m|op_soma_postns5|seed43 (attempt 1)
+[2026-10-12 22:43:56] GPU 2: start pythia70m|op_soma_postns5|seed44 (attempt 1)
+[2026-10-12 22:43:56] GPU 3: start pythia70m|muon_sam|seed42 (attempt 1)
+[2026-10-12 22:43:56] GPU 4: start pythia70m|muon_sam|seed43 (attempt 1)
+[2026-10-12 22:43:56] GPU 6: start pythia70m|muon_sam|seed44 (attempt 1)
+[2026-10-12 22:43:56] GPU 5: start pythia70m|fsam_ortho_muon|seed42 (attempt 1)
+[2026-10-12 22:43:56] GPU 7: start pythia70m|fsam_ortho_muon|seed43 (attempt 1)
+[2026-10-12 23:45:16] GPU 1: done pythia70m|op_soma_postns5|seed43 after 61.3 min
+[2026-10-12 23:45:16] GPU 1: start pythia70m|fsam_ortho_muon|seed44 (attempt 1)
+[2026-10-12 23:45:16] GPU 2: done pythia70m|op_soma_postns5|seed44 after 61.3 min
+[2026-10-12 23:45:16] GPU 2: start pythia70m|sam|seed42 (attempt 1)
+[2026-10-12 23:45:16] GPU 3: done pythia70m|muon_sam|seed42 after 61.3 min
+[2026-10-12 23:45:16] GPU 3: start pythia70m|sam|seed43 (attempt 1)
+[2026-10-12 23:45:36] GPU 0: done pythia70m|op_soma_postns5|seed42 after 61.7 min
+[2026-10-12 23:45:36] GPU 0: start pythia70m|sam|seed44 (attempt 1)
+[2026-10-12 23:45:36] GPU 7: done pythia70m|fsam_ortho_muon|seed43 after 61.7 min
+[2026-10-12 23:45:36] GPU 7: start pythia70m|fsam|seed42 (attempt 1)
+[2026-10-12 23:45:36] GPU 6: done pythia70m|muon_sam|seed44 after 61.7 min
+[2026-10-12 23:45:36] GPU 6: start pythia70m|fsam|seed43 (attempt 1)
+[2026-10-12 23:47:16] GPU 4: done pythia70m|muon_sam|seed43 after 63.3 min
+[2026-10-12 23:47:16] GPU 4: start pythia70m|fsam|seed44 (attempt 1)
+[2026-10-12 23:47:36] GPU 5: done pythia70m|fsam_ortho_muon|seed42 after 63.7 min
+[2026-10-12 23:47:36] GPU 5: start pythia70m|sam_adam|seed42 (attempt 1)
+[2026-10-13 00:45:16] GPU 3: done pythia70m|sam|seed43 after 60.0 min
+[2026-10-13 00:45:16] GPU 3: start pythia70m|sam_adam|seed43 (attempt 1)
+[2026-10-13 00:45:36] GPU 6: done pythia70m|fsam|seed43 after 60.0 min
+[2026-10-13 00:45:36] GPU 6: start pythia70m|sam_adam|seed44 (attempt 1)
+[2026-10-13 00:46:36] GPU 7: done pythia70m|fsam|seed42 after 61.0 min
+[2026-10-13 00:46:36] GPU 7: start pythia70m|fsam_adam|seed42 (attempt 1)
+[2026-10-13 00:46:36] GPU 1: done pythia70m|fsam_ortho_muon|seed44 after 61.3 min
+[2026-10-13 00:46:36] GPU 1: start pythia70m|fsam_adam|seed43 (attempt 1)
+[2026-10-13 00:46:36] GPU 2: done pythia70m|sam|seed42 after 61.3 min
+[2026-10-13 00:46:36] GPU 2: start pythia70m|fsam_adam|seed44 (attempt 1)
+[2026-10-13 00:48:16] GPU 0: done pythia70m|sam|seed44 after 62.7 min
+[2026-10-13 00:48:16] GPU 0: start pythia70m|atlas|seed42 (attempt 1)
+[2026-10-13 00:48:56] GPU 4: done pythia70m|fsam|seed44 after 61.7 min
+[2026-10-13 00:48:56] GPU 4: start pythia70m|atlas|seed43 (attempt 1)
+[2026-10-13 00:49:16] GPU 5: done pythia70m|sam_adam|seed42 after 61.7 min
+[2026-10-13 00:49:16] GPU 5: start pythia70m|atlas|seed44 (attempt 1)
+[2026-10-13 01:31:56] GPU 0: done pythia70m|atlas|seed42 after 43.7 min
+[2026-10-13 01:31:56] GPU 0: start pythia70m|sgd|seed42 (attempt 1)
+[2026-10-13 01:33:36] GPU 4: done pythia70m|atlas|seed43 after 44.7 min
+[2026-10-13 01:33:36] GPU 4: start pythia70m|sgd|seed43 (attempt 1)
+[2026-10-13 01:33:56] GPU 5: done pythia70m|atlas|seed44 after 44.7 min
+[2026-10-13 01:33:56] GPU 5: start pythia70m|sgd|seed44 (attempt 1)
+[2026-10-13 01:58:37] GPU 3: done pythia70m|sam_adam|seed43 after 73.3 min
+[2026-10-13 01:58:37] GPU 3: start pythia70m|muon|seed42 (attempt 1)
+[2026-10-13 02:01:37] GPU 6: done pythia70m|sam_adam|seed44 after 76.0 min
+[2026-10-13 02:01:37] GPU 6: start pythia70m|muon|seed43 (attempt 1)
+[2026-10-13 02:02:17] GPU 2: done pythia70m|fsam_adam|seed44 after 75.7 min
+[2026-10-13 02:02:17] GPU 2: start pythia70m|muon|seed44 (attempt 1)
+[2026-10-13 02:03:57] GPU 7: done pythia70m|fsam_adam|seed42 after 77.3 min
+[2026-10-13 02:03:57] GPU 7: start pythia70m|fsam_ortho_muon_stale_momentum|seed42 (attempt 1)
+[2026-10-13 02:04:17] GPU 1: done pythia70m|fsam_adam|seed43 after 77.7 min
+[2026-10-13 02:04:17] GPU 1: start pythia70m|fsam_ortho_muon_stale_momentum|seed43 (attempt 1)
+[2026-10-13 02:43:37] GPU 0: done pythia70m|sgd|seed42 after 71.7 min
+[2026-10-13 02:43:37] GPU 0: start pythia70m|fsam_ortho_muon_stale_momentum|seed44 (attempt 1)
+[2026-10-13 02:43:57] GPU 4: done pythia70m|sgd|seed43 after 70.3 min
+[2026-10-13 02:43:57] GPU 4: start pythia70m|randsam_muon|seed42 (attempt 1)
+[2026-10-13 02:44:37] GPU 5: done pythia70m|sgd|seed44 after 70.7 min
+[2026-10-13 02:44:37] GPU 5: start pythia70m|randsam_muon|seed43 (attempt 1)
+[2026-10-13 03:10:17] GPU 3: done pythia70m|muon|seed42 after 71.7 min
+[2026-10-13 03:10:17] GPU 3: start pythia70m|randsam_muon|seed44 (attempt 1)
+[2026-10-13 03:12:37] GPU 6: done pythia70m|muon|seed43 after 71.0 min
+[2026-10-13 03:12:37] GPU 6: start pythia70m|soma_prens5|seed42 (attempt 1)
+[2026-10-13 03:14:37] GPU 2: done pythia70m|muon|seed44 after 72.3 min
+[2026-10-13 03:14:37] GPU 2: start pythia70m|soma_prens5|seed43 (attempt 1)
+[2026-10-13 03:15:57] GPU 7: done pythia70m|fsam_ortho_muon_stale_momentum|seed42 after 72.0 min
+[2026-10-13 03:15:57] GPU 7: start pythia70m|soma_prens5|seed44 (attempt 1)
+[2026-10-13 03:17:57] GPU 1: done pythia70m|fsam_ortho_muon_stale_momentum|seed43 after 73.7 min
+[2026-10-13 03:17:57] GPU 1: start pythia70m|msoma|seed42 (attempt 1)
+[2026-10-13 03:56:58] GPU 0: done pythia70m|fsam_ortho_muon_stale_momentum|seed44 after 73.3 min
+[2026-10-13 03:56:58] GPU 0: start pythia70m|msoma|seed43 (attempt 1)
+[2026-10-13 03:58:38] GPU 4: done pythia70m|randsam_muon|seed42 after 74.7 min
+[2026-10-13 03:58:38] GPU 4: start pythia70m|msoma|seed44 (attempt 1)
+[2026-10-13 03:58:38] GPU 5: done pythia70m|randsam_muon|seed43 after 74.0 min
+[2026-10-13 03:58:38] GPU 5: start pythia70m|msam|seed42 (attempt 1)
+[2026-10-13 04:23:38] GPU 3: done pythia70m|randsam_muon|seed44 after 73.3 min
+[2026-10-13 04:23:38] GPU 3: start pythia70m|msam|seed43 (attempt 1)
+[2026-10-13 04:26:18] GPU 6: done pythia70m|soma_prens5|seed42 after 73.7 min
+[2026-10-13 04:26:18] GPU 6: start pythia70m|msam|seed44 (attempt 1)
+[2026-10-13 04:27:38] GPU 2: done pythia70m|soma_prens5|seed43 after 73.0 min
+[2026-10-13 04:27:38] GPU 2: start nanogpt|op_soma_postns5|seed42 (attempt 1)
+[2026-10-13 04:27:58] GPU 1: done pythia70m|msoma|seed42 after 70.0 min
+[2026-10-13 04:27:58] GPU 1: start nanogpt|op_soma_postns5|seed43 (attempt 1)
+[2026-10-13 04:29:58] GPU 7: done pythia70m|soma_prens5|seed44 after 74.0 min
+[2026-10-13 04:29:58] GPU 7: start nanogpt|op_soma_postns5|seed44 (attempt 1)
+[2026-10-13 05:06:18] GPU 0: done pythia70m|msoma|seed43 after 69.3 min
+[2026-10-13 05:06:18] GPU 0: start nanogpt|muon_sam|seed42 (attempt 1)
+[2026-10-13 05:08:58] GPU 4: done pythia70m|msoma|seed44 after 70.3 min
+[2026-10-13 05:08:58] GPU 4: start nanogpt|muon_sam|seed43 (attempt 1)
+[2026-10-13 05:10:38] GPU 5: done pythia70m|msam|seed42 after 72.0 min
+[2026-10-13 05:10:38] GPU 5: start nanogpt|muon_sam|seed44 (attempt 1)
+[2026-10-13 05:33:59] GPU 3: done pythia70m|msam|seed43 after 70.3 min
+[2026-10-13 05:33:59] GPU 3: start nanogpt|fsam_ortho_muon|seed42 (attempt 1)
+[2026-10-13 05:36:39] GPU 6: done pythia70m|msam|seed44 after 70.3 min
+[2026-10-13 05:36:39] GPU 6: start nanogpt|fsam_ortho_muon|seed43 (attempt 1)
+[2026-10-13 08:27:58] GPU 0: done nanogpt|muon_sam|seed42 after 201.7 min
+[2026-10-13 08:27:58] GPU 0: start nanogpt|fsam_ortho_muon|seed44 (attempt 1)
+[2026-10-13 08:29:18] GPU 4: done nanogpt|muon_sam|seed43 after 200.3 min
+[2026-10-13 08:29:18] GPU 4: start nanogpt|sam|seed42 (attempt 1)
+[2026-10-13 08:29:38] GPU 5: done nanogpt|muon_sam|seed44 after 199.0 min
+[2026-10-13 08:29:38] GPU 5: start nanogpt|sam|seed43 (attempt 1)
+[2026-10-13 08:39:58] GPU 2: done nanogpt|op_soma_postns5|seed42 after 252.3 min
+[2026-10-13 08:39:58] GPU 2: start nanogpt|sam|seed44 (attempt 1)
+[2026-10-13 08:40:58] GPU 1: done nanogpt|op_soma_postns5|seed43 after 253.0 min
+[2026-10-13 08:40:58] GPU 1: start nanogpt|fsam|seed42 (attempt 1)
+[2026-10-13 08:41:38] GPU 7: done nanogpt|op_soma_postns5|seed44 after 251.7 min
+[2026-10-13 08:41:38] GPU 7: start nanogpt|fsam|seed43 (attempt 1)
+[2026-10-13 08:42:39] GPU 3: done nanogpt|fsam_ortho_muon|seed42 after 188.7 min
+[2026-10-13 08:42:39] GPU 3: start nanogpt|fsam|seed44 (attempt 1)
+[2026-10-13 08:42:59] GPU 6: done nanogpt|fsam_ortho_muon|seed43 after 186.3 min
+[2026-10-13 08:42:59] GPU 6: start nanogpt|adam|seed42 (attempt 1)
+[2026-10-13 09:51:18] restart: 84 jobs, 8 running (kept), 20 to start, ONLY on GPUs 0,1,2,3
+[2026-10-13 09:54:23] GPU 6: done nanogpt|adam|seed42 (started before the restart)
+[2026-10-13 10:27:48] GPU 4: done nanogpt|sam|seed42 (started before the restart)
+[2026-10-13 10:27:48] GPU 5: done nanogpt|sam|seed43 (started before the restart)
+[2026-10-13 10:34:51] GPU 0: done nanogpt|fsam_ortho_muon|seed44 (started before the restart)
+[2026-10-13 10:35:08] GPU 0: start nanogpt|adam|seed43 (attempt 1)
+[2026-10-13 10:38:21] GPU 2: done nanogpt|sam|seed44 (started before the restart)
+[2026-10-13 10:38:37] GPU 2: start nanogpt|adam|seed44 (attempt 1)
+[2026-10-13 10:39:21] GPU 1: done nanogpt|fsam|seed42 (started before the restart)
+[2026-10-13 10:39:21] GPU 1: start nanogpt|sgd|seed42 (attempt 1)
+[2026-10-13 10:40:22] GPU 7: done nanogpt|fsam|seed43 (started before the restart)
+[2026-10-13 10:41:51] GPU 3: start nanogpt|sgd|seed43 (attempt 1)
+[2026-10-13 10:41:52] GPU 3: done nanogpt|fsam|seed44 (started before the restart)
+[2026-10-13 11:47:27] GPU 0: done nanogpt|adam|seed43 (started before the restart)
+[2026-10-13 11:47:28] GPU 0: done nanogpt|adam|seed43 after 72.3 min
+[2026-10-13 11:47:28] GPU 0: start nanogpt|sgd|seed44 (attempt 1)
+[2026-10-13 11:48:27] GPU 2: done nanogpt|adam|seed44 (started before the restart)
+[2026-10-13 11:48:37] GPU 2: done nanogpt|adam|seed44 after 70.0 min
+[2026-10-13 11:48:37] GPU 2: start nanogpt|muon|seed42 (attempt 1)
+[2026-10-13 11:49:42] GPU 1: done nanogpt|sgd|seed42 after 70.3 min
+[2026-10-13 11:49:42] GPU 1: start nanogpt|muon|seed43 (attempt 1)
+[2026-10-13 11:49:58] GPU 1: done nanogpt|sgd|seed42 (started before the restart)
+[2026-10-13 11:53:11] GPU 3: done nanogpt|sgd|seed43 after 71.3 min
+[2026-10-13 11:53:11] GPU 3: start nanogpt|muon|seed44 (attempt 1)
+[2026-10-13 11:53:28] GPU 3: done nanogpt|sgd|seed43 (started before the restart)
+[2026-10-13 12:59:02] GPU 1: done nanogpt|muon|seed43 after 69.3 min
+[2026-10-13 12:59:02] GPU 1: start nanogpt|fsam_ortho_muon_stale_momentum|seed42 (attempt 1)
+[2026-10-13 12:59:04] GPU 1: done nanogpt|muon|seed43 (started before the restart)
+[2026-10-13 12:59:34] GPU 2: done nanogpt|muon|seed42 (started before the restart)
+[2026-10-13 12:59:37] GPU 2: done nanogpt|muon|seed42 after 71.0 min
+[2026-10-13 12:59:37] GPU 2: start nanogpt|fsam_ortho_muon_stale_momentum|seed43 (attempt 1)
+[2026-10-13 13:02:52] GPU 3: done nanogpt|muon|seed44 after 69.7 min
+[2026-10-13 13:02:52] GPU 3: start nanogpt|fsam_ortho_muon_stale_momentum|seed44 (attempt 1)
+[2026-10-13 13:03:04] GPU 3: done nanogpt|muon|seed44 (started before the restart)
+[2026-10-13 13:05:49] GPU 0: done nanogpt|sgd|seed44 after 78.3 min
+[2026-10-13 13:05:49] GPU 0: start nanogpt|randsam_muon|seed42 (attempt 1)
+[2026-10-13 13:06:05] GPU 0: done nanogpt|sgd|seed44 (started before the restart)
+[2026-10-13 14:11:03] GPU 1: done nanogpt|fsam_ortho_muon_stale_momentum|seed42 after 72.0 min
+[2026-10-13 14:11:03] GPU 1: start nanogpt|randsam_muon|seed43 (attempt 1)
+[2026-10-13 14:11:10] GPU 1: done nanogpt|fsam_ortho_muon_stale_momentum|seed42 (started before the restart)
+[2026-10-13 14:11:38] GPU 2: done nanogpt|fsam_ortho_muon_stale_momentum|seed43 after 72.0 min
+[2026-10-13 14:11:38] GPU 2: start nanogpt|randsam_muon|seed44 (attempt 1)
+[2026-10-13 14:11:40] GPU 2: done nanogpt|fsam_ortho_muon_stale_momentum|seed43 (started before the restart)
+[2026-10-13 14:14:41] GPU 3: done nanogpt|fsam_ortho_muon_stale_momentum|seed44 (started before the restart)
+[2026-10-13 14:14:52] GPU 3: done nanogpt|fsam_ortho_muon_stale_momentum|seed44 after 72.0 min
+[2026-10-13 14:14:52] GPU 3: start nanogpt|soma_prens5|seed42 (attempt 1)
+[2026-10-13 14:15:49] GPU 0: done nanogpt|randsam_muon|seed42 after 70.0 min
+[2026-10-13 14:15:49] GPU 0: start nanogpt|soma_prens5|seed43 (attempt 1)
+[2026-10-13 14:16:11] GPU 0: done nanogpt|randsam_muon|seed42 (started before the restart)
+[2026-10-13 15:21:44] GPU 1: done nanogpt|randsam_muon|seed43 after 70.7 min
+[2026-10-13 15:21:44] GPU 1: start nanogpt|soma_prens5|seed44 (attempt 1)
+[2026-10-13 15:21:46] GPU 1: done nanogpt|randsam_muon|seed43 (started before the restart)
+[2026-10-13 15:22:17] GPU 2: done nanogpt|randsam_muon|seed44 (started before the restart)
+[2026-10-13 15:22:19] GPU 2: done nanogpt|randsam_muon|seed44 after 70.7 min
+[2026-10-13 15:22:19] GPU 2: start nanogpt|msoma|seed42 (attempt 1)
+[2026-10-13 15:27:53] GPU 3: done nanogpt|soma_prens5|seed42 after 73.0 min
+[2026-10-13 15:27:53] GPU 3: start nanogpt|msoma|seed43 (attempt 1)
+[2026-10-13 15:28:17] GPU 3: done nanogpt|soma_prens5|seed42 (started before the restart)
+[2026-10-13 15:30:10] GPU 0: done nanogpt|soma_prens5|seed43 after 74.3 min
+[2026-10-13 15:30:10] GPU 0: start nanogpt|msoma|seed44 (attempt 1)
+[2026-10-13 15:30:17] GPU 0: done nanogpt|soma_prens5|seed43 (started before the restart)
+[2026-10-13 16:32:52] GPU 2: done nanogpt|msoma|seed42 (started before the restart)
+[2026-10-13 16:32:59] GPU 2: done nanogpt|msoma|seed42 after 70.7 min
+[2026-10-13 16:34:44] GPU 1: done nanogpt|soma_prens5|seed44 after 73.0 min
+[2026-10-13 16:34:53] GPU 1: done nanogpt|soma_prens5|seed44 (started before the restart)
+[2026-10-13 16:38:23] GPU 3: done nanogpt|msoma|seed43 (started before the restart)
+[2026-10-13 16:38:34] GPU 3: done nanogpt|msoma|seed43 after 70.7 min
+[2026-10-13 16:39:51] GPU 0: done nanogpt|msoma|seed44 after 69.7 min
+[2026-10-13 16:39:51] ALL DONE; not finished: none
+[2026-10-15 14:38:50] extra nanoGPT runs: 9 jobs, 9 to run on GPUs 0,1,2,3 (msam, sam_adam, fsam_adam x seeds 42-44)
+[2026-10-15 14:38:50] GPU 3: start nanogpt|sam_adam|seed42 (attempt 1)
+[2026-10-15 14:38:50] GPU 2: start nanogpt|sam_adam|seed43 (attempt 1)
+[2026-10-15 14:38:50] GPU 1: start nanogpt|sam_adam|seed44 (attempt 1)
+[2026-10-15 14:38:50] GPU 0: start nanogpt|fsam_adam|seed42 (attempt 1)
+[2026-10-15 14:52:38] extra CIFAR-10 runs: 12 jobs, 12 to run on GPUs 4,5,6,7
+[2026-10-15 14:52:38] GPU 7: start cifar10|fsam_adam|seed42 (attempt 1)
+[2026-10-15 14:52:38] GPU 4: start cifar10|fsam_adam|seed43 (attempt 1)
+[2026-10-15 14:52:38] GPU 6: start cifar10|fsam_adam|seed44 (attempt 1)
+[2026-10-15 14:52:38] GPU 5: start cifar10|sam_adam|seed42 (attempt 1)
+[2026-10-15 14:55:58] GPU 7: done cifar10|fsam_adam|seed42 after 3.3 min
+[2026-10-15 14:55:58] GPU 4: done cifar10|fsam_adam|seed43 after 3.3 min
+[2026-10-15 14:55:58] GPU 5: done cifar10|sam_adam|seed42 after 3.3 min
+[2026-10-15 14:55:59] GPU 7: start cifar10|sam_adam|seed43 (attempt 1)
+[2026-10-15 14:55:59] GPU 5: start cifar10|sam_adam|seed44 (attempt 1)
+[2026-10-15 14:55:59] GPU 4: start cifar10|msam|seed42 (attempt 1)
+[2026-10-15 14:56:18] GPU 6: done cifar10|fsam_adam|seed44 after 3.7 min
+[2026-10-15 14:56:18] GPU 6: start cifar10|msam|seed43 (attempt 1)
+[2026-10-15 14:59:19] GPU 7: done cifar10|sam_adam|seed43 after 3.3 min
+[2026-10-15 14:59:19] GPU 5: done cifar10|sam_adam|seed44 after 3.3 min
+[2026-10-15 14:59:19] GPU 4: done cifar10|msam|seed42 after 3.3 min
+[2026-10-15 14:59:19] GPU 7: start cifar10|msam|seed44 (attempt 1)
+[2026-10-15 14:59:19] GPU 5: start cifar10|msoma|seed42 (attempt 1)
+[2026-10-15 14:59:19] GPU 4: start cifar10|msoma|seed43 (attempt 1)
+[2026-10-15 14:59:38] GPU 6: done cifar10|msam|seed43 after 3.3 min
+[2026-10-15 14:59:38] GPU 6: start cifar10|msoma|seed44 (attempt 1)
+[2026-10-15 15:02:19] GPU 5: done cifar10|msoma|seed42 after 3.0 min
+[2026-10-15 15:02:39] GPU 7: done cifar10|msam|seed44 after 3.3 min
+[2026-10-15 15:02:39] GPU 4: done cifar10|msoma|seed43 after 3.3 min
+[2026-10-15 15:02:58] GPU 6: done cifar10|msoma|seed44 after 3.3 min
+[2026-10-15 15:02:58] EXTRA CIFAR DONE; not finished: none
+[2026-10-15 16:54:52] GPU 2: NOT FINISHED nanogpt|sam_adam|seed43 after 136.0 min
+[2026-10-15 16:54:52] GPU 2: start nanogpt|sam_adam|seed43 (attempt 2)
+[2026-10-15 16:55:12] GPU 3: NOT FINISHED nanogpt|sam_adam|seed42 after 136.4 min
+[2026-10-15 16:55:12] GPU 3: start nanogpt|sam_adam|seed42 (attempt 2)
+[2026-10-15 16:55:12] GPU 1: NOT FINISHED nanogpt|sam_adam|seed44 after 136.4 min
+[2026-10-15 16:55:12] GPU 1: start nanogpt|sam_adam|seed44 (attempt 2)
+[2026-10-15 16:55:52] GPU 0: NOT FINISHED nanogpt|fsam_adam|seed42 after 137.0 min
+[2026-10-15 16:55:52] GPU 0: start nanogpt|fsam_adam|seed42 (attempt 2)
+[2026-10-15 16:57:12] GPU 2: NOT FINISHED nanogpt|sam_adam|seed43 after 2.3 min
+[2026-10-15 16:57:12] GPU 2: start nanogpt|fsam_adam|seed43 (attempt 1)
+[2026-10-15 16:57:32] GPU 3: NOT FINISHED nanogpt|sam_adam|seed42 after 2.3 min
+[2026-10-15 16:57:32] GPU 1: NOT FINISHED nanogpt|sam_adam|seed44 after 2.3 min
+[2026-10-15 16:57:32] GPU 3: start nanogpt|fsam_adam|seed44 (attempt 1)
+[2026-10-15 16:57:32] GPU 1: start nanogpt|msam|seed42 (attempt 1)
+[2026-10-15 16:58:12] GPU 0: NOT FINISHED nanogpt|fsam_adam|seed42 after 2.3 min
+[2026-10-15 16:58:12] GPU 0: start nanogpt|msam|seed43 (attempt 1)
+[2026-10-15 16:59:32] GPU 2: NOT FINISHED nanogpt|fsam_adam|seed43 after 2.3 min
+[2026-10-15 16:59:32] GPU 2: start nanogpt|fsam_adam|seed43 (attempt 2)
+[2026-10-15 16:59:52] GPU 3: NOT FINISHED nanogpt|fsam_adam|seed44 after 2.3 min
+[2026-10-15 16:59:52] GPU 3: start nanogpt|fsam_adam|seed44 (attempt 2)
+[2026-10-15 16:59:52] GPU 1: NOT FINISHED nanogpt|msam|seed42 after 2.3 min
+[2026-10-15 16:59:52] GPU 1: start nanogpt|msam|seed42 (attempt 2)
+[2026-10-15 17:00:32] GPU 0: NOT FINISHED nanogpt|msam|seed43 after 2.3 min
+[2026-10-15 17:00:32] GPU 0: start nanogpt|msam|seed43 (attempt 2)
+[2026-10-15 17:01:52] GPU 2: NOT FINISHED nanogpt|fsam_adam|seed43 after 2.3 min
+[2026-10-15 17:01:52] GPU 2: start nanogpt|msam|seed44 (attempt 1)
+[2026-10-15 17:02:12] GPU 3: NOT FINISHED nanogpt|fsam_adam|seed44 after 2.3 min
+[2026-10-15 17:02:12] GPU 1: NOT FINISHED nanogpt|msam|seed42 after 2.3 min
+[2026-10-15 17:02:52] GPU 0: NOT FINISHED nanogpt|msam|seed43 after 2.3 min
+[2026-10-15 17:04:12] GPU 2: NOT FINISHED nanogpt|msam|seed44 after 2.3 min
+[2026-10-15 17:04:12] GPU 2: start nanogpt|msam|seed44 (attempt 2)
+[2026-10-15 17:06:52] GPU 2: NOT FINISHED nanogpt|msam|seed44 after 2.7 min
+[2026-10-15 17:06:52] EXTRA DONE; not finished: ['nanogpt|sam_adam|seed43', 'nanogpt|sam_adam|seed42', 'nanogpt|sam_adam|seed44', 'nanogpt|fsam_adam|seed42', 'nanogpt|fsam_adam|seed43', 'nanogpt|fsam_adam|seed44', 'nanogpt|msam|seed42', 'nanogpt|msam|seed43', 'nanogpt|msam|seed44']
+[2026-10-16 01:10:45] extra nanoGPT runs: 9 jobs, 9 to run on GPUs 0,1,2,3 (msam, sam_adam, fsam_adam x seeds 42-44)
+[2026-10-16 01:10:45] GPU 0: start nanogpt|sam_adam|seed42 (attempt 1)
+[2026-10-16 01:10:45] GPU 2: start nanogpt|sam_adam|seed43 (attempt 1)
+[2026-10-16 01:10:45] GPU 1: start nanogpt|sam_adam|seed44 (attempt 1)
+[2026-10-16 01:10:45] GPU 3: start nanogpt|fsam_adam|seed42 (attempt 1)
+[2026-10-16 04:43:27] GPU 2: done nanogpt|sam_adam|seed43 after 212.7 min
+[2026-10-16 04:43:27] GPU 2: start nanogpt|fsam_adam|seed43 (attempt 1)
+[2026-10-16 04:52:27] GPU 0: done nanogpt|sam_adam|seed42 after 221.7 min
+[2026-10-16 04:52:27] GPU 0: start nanogpt|fsam_adam|seed44 (attempt 1)
+[2026-10-16 04:55:47] GPU 1: done nanogpt|sam_adam|seed44 after 225.0 min
+[2026-10-16 04:55:47] GPU 1: start nanogpt|msam|seed42 (attempt 1)
+[2026-10-16 04:58:28] GPU 3: done nanogpt|fsam_adam|seed42 after 227.7 min
+[2026-10-16 04:58:28] GPU 3: start nanogpt|msam|seed43 (attempt 1)
+[2026-10-16 06:25:48] GPU 3: done nanogpt|msam|seed43 after 87.3 min
+[2026-10-16 06:25:49] GPU 3: start nanogpt|msam|seed44 (attempt 1)
+[2026-10-16 06:58:09] GPU 1: done nanogpt|msam|seed42 after 122.4 min
+[2026-10-16 07:05:09] GPU 0: done nanogpt|fsam_adam|seed44 after 132.7 min
+[2026-10-16 07:16:29] GPU 2: done nanogpt|fsam_adam|seed43 after 153.0 min
+[2026-10-16 07:37:49] GPU 3: done nanogpt|msam|seed44 after 72.0 min
+[2026-10-16 07:37:49] EXTRA DONE; not finished: none

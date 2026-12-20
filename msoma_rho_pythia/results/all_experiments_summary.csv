@@ -1,0 +1,9 @@
+Config ID,Optimizer,Seed,Final Loss,Final Metric,Metric Type,Total Time (s),LR,Rho
+pythia70m_msoma_rho3e-05,msoma,0,3.6393,38.09,Perplexity,558.4,0.000848,3e-05
+pythia70m_msoma_rho0,msoma,0,3.6391,38.08,Perplexity,559.2,0.000848,0.0
+pythia70m_msoma_rho0.0003,msoma,0,3.6392,38.10,Perplexity,594.5,0.000848,0.0003
+pythia70m_msoma_rho0.0001,msoma,0,3.6394,38.11,Perplexity,607.8,0.000848,0.0001
+pythia70m_msoma_rho0.003,msoma,0,3.6615,38.15,Perplexity,505.8,0.000848,0.003
+pythia70m_msoma_rho0.001,msoma,0,3.6402,38.12,Perplexity,528.2,0.000848,0.001
+pythia70m_msoma_rho0.01,msoma,0,3.8498,39.92,Perplexity,555.2,0.000848,0.01
+pythia70m_msoma_rho0.03,msoma,0,4.4461,44.09,Perplexity,583.7,0.000848,0.03

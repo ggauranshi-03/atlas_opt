@@ -1,0 +1,82 @@
+
+### 2026-10-13 11:47:28 GPU 0: /home/anant/miniconda3/bin/python3 -u main_experiment.py -c configs/tuned/nanogpt_v2.yaml -o sgd -e 15 -s 44 -d cpt_results
+
+>>> Running Benchmark for Optimizers: ['sgd'] across 1 configs <<<
+
+
+######################################################################
+# Config: nanogpt_v2 | Optimizer: sgd | Epochs: 15
+######################################################################
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /home/anant/.netrc.
+wandb: Currently logged in as: anant-jain (dcll-iiitd) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: setting up run y7pd8xt2
+wandb: Tracking run with wandb version 0.29.0
+wandb: Run data is saved locally in /home/anant/atlas_opt/wandb/run-20261013_114736-y7pd8xt2
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run sgd_seed44
+wandb: ⭐️ View project at https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: 🚀 View run at https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/y7pd8xt2
+  Loading pretrained gpt2 (fp32 master weights)...
+  Streaming CPT corpus: HuggingFaceFW/fineweb-edu (sample-10BT) (max_len=512) | train shards: 11 | val shard: sample/10BT/011_00000.parquet
+  Streaming DataLoaders ready.
+Token indices sequence length is longer than the specified maximum sequence length for this model (2128 > 1024). Running this sequence through the model will result in indexing errors
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  Initial (pretrained) validation perplexity: 30.01
+
+  Starting training [nanogpt_v2] with optimizer [sgd] for 15 epochs...
+  [sgd           ] Epoch  1/15 | Train Loss: 3.8815 | Train Acc: 32.54% | Val Loss: 3.7624 | Val Acc: 36.04% | Time: 385.7s | LR: 3.000e-01
+  [sgd           ] Epoch  2/15 | Train Loss: 3.6800 | Train Acc: 35.06% | Val Loss: 3.4349 | Val Acc: 37.60% | Time: 330.2s | LR: 3.000e-01
+  [sgd           ] Epoch  3/15 | Train Loss: 3.5177 | Train Acc: 36.50% | Val Loss: 3.3446 | Val Acc: 38.50% | Time: 311.8s | LR: 3.000e-01
+  [sgd           ] Epoch  4/15 | Train Loss: 3.4515 | Train Acc: 37.06% | Val Loss: 3.3461 | Val Acc: 38.33% | Time: 314.6s | LR: 3.000e-01
+  [sgd           ] Epoch  5/15 | Train Loss: 3.4264 | Train Acc: 37.32% | Val Loss: 3.3337 | Val Acc: 38.60% | Time: 315.5s | LR: 3.000e-01
+  [sgd           ] Epoch  6/15 | Train Loss: 3.4310 | Train Acc: 37.21% | Val Loss: 3.2887 | Val Acc: 38.92% | Time: 325.9s | LR: 3.000e-01
+  [sgd           ] Epoch  7/15 | Train Loss: 3.3964 | Train Acc: 37.61% | Val Loss: 3.2778 | Val Acc: 38.95% | Time: 340.1s | LR: 3.000e-01
+  [sgd           ] Epoch  8/15 | Train Loss: 3.3775 | Train Acc: 37.89% | Val Loss: 3.2916 | Val Acc: 38.84% | Time: 294.1s | LR: 3.000e-01
+  [sgd           ] Epoch  9/15 | Train Loss: 3.3903 | Train Acc: 37.71% | Val Loss: 3.2695 | Val Acc: 39.14% | Time: 285.7s | LR: 3.000e-01
+  [sgd           ] Epoch 10/15 | Train Loss: 3.3640 | Train Acc: 38.01% | Val Loss: 3.2634 | Val Acc: 39.14% | Time: 269.3s | LR: 3.000e-01
+  [sgd           ] Epoch 11/15 | Train Loss: 3.3515 | Train Acc: 38.12% | Val Loss: 3.2812 | Val Acc: 39.03% | Time: 268.4s | LR: 3.000e-01
+  [sgd           ] Epoch 12/15 | Train Loss: 3.4017 | Train Acc: 37.49% | Val Loss: 3.2633 | Val Acc: 39.18% | Time: 269.9s | LR: 3.000e-01
+  [sgd           ] Epoch 13/15 | Train Loss: 3.3443 | Train Acc: 38.25% | Val Loss: 3.2558 | Val Acc: 39.28% | Time: 268.8s | LR: 2.000e-01
+  [sgd           ] Epoch 14/15 | Train Loss: 3.3424 | Train Acc: 38.26% | Val Loss: 3.2511 | Val Acc: 39.34% | Time: 269.2s | LR: 1.000e-01
+  [sgd           ] Epoch 15/15 | Train Loss: 3.3566 | Train Acc: 38.11% | Val Loss: 3.2492 | Val Acc: 39.38% | Time: 270.4s | LR: 0.000e+00
+wandb: updating run metadata
+wandb: uploading output.log; uploading config.yaml
+wandb: 
+wandb: Run history:
+wandb:          epoch ▁▁▂▃▃▃▄▅▅▅▆▇▇▇█
+wandb:             lr ████████████▆▃▁
+wandb:         time_s █▅▄▄▄▄▅▃▂▁▁▁▁▁▁
+wandb: train/accuracy ▁▄▆▇▇▇▇█▇██▇███
+wandb:     train/loss █▅▃▂▂▂▂▁▂▁▁▂▁▁▁
+wandb:   val/accuracy ▁▄▆▆▆▇▇▇▇▇▇████
+wandb:       val/loss █▄▂▂▂▂▁▂▁▁▁▁▁▁▁
+wandb: val/perplexity █▃▂▂▂▁▁▁▁▁▁▁▁▁▁
+wandb: 
+wandb: Run summary:
+wandb:               epoch 15
+wandb: init_val_perplexity 30.00752
+wandb:                  lr 0
+wandb:              time_s 270.36341
+wandb:      train/accuracy 38.10911
+wandb:          train/loss 3.35656
+wandb:        val/accuracy 39.38332
+wandb:            val/loss 3.24923
+wandb:      val/perplexity 25.77055
+wandb: 
+wandb: 🚀 View run sgd_seed44 at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT/runs/y7pd8xt2
+wandb: ⭐️ View project at: https://wandb.ai/dcll-iiitd/CPT_NanoGPT
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./wandb/run-20261013_114736-y7pd8xt2/logs
+
+  [Single CSV Saved]: cpt_results/nanogpt_v2_logs.csv
+  [Unified Comparison Plot Saved]: cpt_results/nanogpt_v2_seed44_plot.png
+
+================================================================================
+                      ALL BENCHMARKS COMPLETED SUCCESSFULLY
+================================================================================
+  nanogpt_v2                          | Opt: sgd            | Loss: 3.3566 | Perplexity    : 25.77 | Time: 4519.4s
+
+Detailed master summary saved to cpt_results/all_experiments_summary.csv
+================================================================================
+
